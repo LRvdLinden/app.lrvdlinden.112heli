@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8">
+<!-- Opening and closing frames of the 112Heli reel (1080×1920). Rendered by social/reel/build.py. -->
+<style>
+@font-face{font-family:Poppins;src:url(../../website/web/assets/fonts/Poppins-Bold.woff2);font-weight:700}
+@font-face{font-family:Poppins;src:url(../../website/web/assets/fonts/Poppins-Medium.woff2);font-weight:500}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;font-family:Poppins,sans-serif;color:#fff}
+.bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 62%,rgba(110,135,255,.95),transparent 60%),linear-gradient(170deg,#4c6bff 0%,#3a5cf2 50%,#2747e8 100%);overflow:hidden}
+.rings{position:absolute;left:50%;top:62%;transform:translate(-50%,-50%);width:170%;aspect-ratio:1;border-radius:50%}
+.rings i{position:absolute;border:3px solid rgba(255,255,255,.2);border-radius:50%}
+h1{font-weight:700;line-height:1.05;letter-spacing:-.01em}
+b{color:#fff;background:linear-gradient(transparent 64%,rgba(225,29,72,.9) 64%,rgba(225,29,72,.9) 88%,transparent 88%)}
+p{font-weight:500;color:#e6ecff}
+.c{position:absolute;left:80px;right:80px;text-align:center}
+.heli{position:absolute;filter:drop-shadow(0 30px 30px rgba(10,20,80,.45))}
+.pill{display:inline-block;padding:22px 44px;border-radius:99px;background:#fff;color:#2747e8;font-weight:700;font-size:40px}
+</style></head><body>
+<div class="bg"><div class="rings"><i style="inset:0"></i><i style="inset:14%"></i><i style="inset:28%"></i><i style="inset:40%"></i></div></div>
+<div id="root"></div>
+<script>
+const IMG = "../../website/web/assets/img/";
+const kind = location.hash.slice(1);
+const root = document.getElementById("root");
+if (kind === "hook") {
+  root.innerHTML = `
+    <div class="c" style="top:330px"><h1 style="font-size:132px">Hoor je een <b>helikopter</b>?</h1>
+      <p style="font-size:50px;margin-top:44px">Zie meteen welke het is en waar hij heen gaat.</p></div>
+    <img class="heli" src="${IMG}heli_lifeliner_ec135.webp" style="left:130px;top:1020px;width:820px">
+    <img class="heli" src="${IMG}heli_politie_ec135.webp" style="left:560px;top:1330px;width:420px;transform:scaleX(-1)">`;
+} else if (kind === "outro" || kind === "cover") {
+  const cover = kind === "cover";
+  root.innerHTML = `
+    <div class="c" style="top:${cover ? 300 : 360}px"><img src="${IMG}app-icon.png" style="width:240px;height:240px;border-radius:54px;box-shadow:0 30px 70px rgba(10,20,80,.45),0 0 0 5px rgba(255,255,255,.35)">
+      <div style="font-weight:700;font-size:96px;margin-top:34px">112Heli</div>
+      <h1 style="font-size:${cover ? 110 : 84}px;margin-top:36px">${cover ? "Waar vliegt de <b>Lifeliner</b> nu?" : "Alles wat vliegt voor de <b>hulpdiensten</b>. Live."}</h1>
+      ${cover ? "" : `<p style="font-size:44px;margin-top:40px">iPhone · iPad · Mac · Apple TV</p>`}</div>
+    ${cover ? `<img class="heli" src="${IMG}heli_lifeliner_ec135.webp" style="left:140px;top:1150px;width:800px">` : ""}
+    <div class="c" style="top:${cover ? 1560 : 1260}px"><span class="pill">Binnenkort in de App Store</span>
+      <p style="font-size:42px;margin-top:34px;font-weight:700;color:#fff">112heli.lrvdlinden.app</p></div>`;
+}
+</script></body></html>

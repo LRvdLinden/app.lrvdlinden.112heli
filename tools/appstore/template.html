@@ -291,8 +291,8 @@ function headline(top, size, sub) {
 }
 function phone(W, H, screenHTML, lw, lh) {
   // device occupies ~80% of the width, starting under the headline
-  const devW = W * 0.8, s = (devW * 0.94) / lw, scrW = lw * s, scrH = lh * s;
-  const bez = (devW - scrW) / 2, devH = scrH + bez * 2, top = H - devH * 0.975;
+  const devW = W * (P.dw || 0.8), s = (devW * 0.94) / lw, scrW = lw * s, scrH = lh * s;
+  const bez = (devW - scrW) / 2, devH = scrH + bez * 2, top = H - devH * (P.dw ? 0.93 : 0.975);
   return `<div class="dev" style="top:${top}px;width:${devW}px;height:${devH}px;border-radius:${devW * 0.14}px">
     <div class="scr" style="left:${bez}px;top:${bez}px;width:${lw}px;height:${lh}px;transform:scale(${s});border-radius:${(devW * 0.14 - bez) / s}px">${screenHTML}
       <div style="position:absolute;left:50%;top:11px;width:126px;height:37px;margin-left:-63px;border-radius:20px;background:#000;z-index:30"></div></div></div>`;
@@ -516,7 +516,7 @@ if (P.kind === "header" || P.kind === "search") {
     const scr = extra ? extra() : P.screen === "mac_lijst" ? wideList(lw, lh, "toestellen").replace(/<div class="tabs"[\s\S]*?<\/div><\/div>$/, "") : wideMap(lw, lh, { mac: 1, card: P.screen === "mac_kaart", map: { mw: 96, zoom: P.screen === "mac_kaart" ? 1.5 : 1.0, sel: P.screen === "mac_kaart" ? "ll3" : null, trail: P.screen === "mac_kaart" ? TRAIL_LL3 : null, dy: P.screen === "mac_kaart" ? -0.04 : 0, dx: P.screen === "mac_kaart" ? -0.13 : 0 } });
     dev = mac(W, H, scr, lw, lh);
   }
-  html = `<div class="bg">${rings()}</div>${headline(isPhone ? H * 0.045 : isPad ? H * 0.04 : H * 0.05, hs)}${dev}`;
+  html = `<div class="bg">${rings()}</div>${headline(P.top ?? (isPhone ? H * 0.045 : isPad ? H * 0.04 : H * 0.05), P.hs ?? hs)}${dev}`;
 }
 document.getElementById("root").innerHTML = html;
 </script></body></html>
