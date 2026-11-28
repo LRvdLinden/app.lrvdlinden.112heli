@@ -310,15 +310,18 @@ function mac(W, H, screenHTML, lw, lh) {
 }
 
 // iPad / Mac / TV screens: wide map with the card at the bottom left, a sidebar for lists.
-function wideMap(W, H, opt = {}) {
-  const tb = opt.mac ? `<div style="position:absolute;left:0;right:0;top:0;height:52px;background:rgba(246,246,248,.92);backdrop-filter:blur(20px);border-bottom:1px solid #ddd;display:flex;align-items:center;padding:0 20px;gap:10px;z-index:20">
+function macBar(active = 0, back) {
+  return `<div style="position:absolute;left:0;right:0;top:0;height:52px;background:rgba(246,246,248,.92);backdrop-filter:blur(20px);border-bottom:1px solid #ddd;display:flex;align-items:center;padding:0 20px;gap:10px;z-index:20">
       <span style="display:flex;gap:8px">${["#ff5f57", "#febc2e", "#28c840"].map((c) => `<i style="width:12px;height:12px;border-radius:50%;background:${c};display:block"></i>`).join("")}</span>
-      <b style="margin-left:18px;font-size:15px">112Heli</b><span style="flex:1"></span>
-      ${["Kaart", "Toestellen", "Historie", "Instellingen"].map((t, i) => `<span style="font-size:13px;font-weight:600;padding:5px 12px;border-radius:7px;${i === 0 ? "background:rgba(39,71,232,.12);color:#2747e8" : "color:#333"}">${t}</span>`).join("")}<span style="flex:1"></span></div>` : "";
+      <b style="margin-left:18px;font-size:15px">${back ? `<span style="color:#2747e8;font-weight:600">‹ ${back}</span>` : "112Heli"}</b><span style="flex:1"></span>
+      ${["Kaart", "Toestellen", "Historie", "Instellingen"].map((t, i) => `<span style="font-size:13px;font-weight:600;padding:5px 12px;border-radius:7px;${i === active ? "background:rgba(39,71,232,.12);color:#2747e8" : "color:#333"}">${t}</span>`).join("")}<span style="flex:1"></span></div>`;
+}
+function wideMap(W, H, opt = {}) {
+  const tb = opt.mac ? macBar(0) : "";
   const top = opt.mac ? 66 : 62;
   return `<div class="ui">${mapLayer(W, H, opt.map || {})}${opt.mac ? "" : statusBar()}${tb}
-    <div class="cap" style="left:${W / 2 - 230}px;width:460px;top:${top}px"><span class="dotg"></span>In de lucht: 6<span style="flex:1"></span><span class="ic">${I.eye}</span><span class="ic">${I.layers}</span></div>
-    ${opt.card ? `<div style="position:absolute;left:${W / 2 - 260}px;width:520px;bottom:${opt.mac ? 20 : 96}px;height:0">${card(0, 0)}</div>` : ""}
+    <div class="cap" style="left:${W / 2 - 230}px;width:460px;top:${top}px"><span class="dotg"></span>In de lucht: ${opt.inAir ?? 6}<span style="flex:1"></span><span class="ic">${I.eye}</span><span class="ic">${I.layers}</span></div>
+    ${opt.card ? `<div style="position:absolute;left:${W / 2 - 260}px;width:520px;bottom:${opt.mac ? 20 : 96}px;height:0">${card(0, 0)}</div>` : ""}${opt.extra || ""}
     ${opt.mac ? "" : `<div class="tabs" style="left:${W / 2 - 230}px;right:auto;width:460px">${[["Kaart", I.map, 1], ["Toestellen", I.plane], ["Historie", I.clock], ["Instellingen", I.gear]].map(([t, ic, on]) => `<div class="tab ${on ? "on" : ""}">${ic}${t}</div>`).join("")}</div>`}</div>`;
 }
 function wideList(W, H, kind) {
@@ -355,6 +358,117 @@ function tvScreen(kind) {
       ${tile("lucht_verstappen", "#ff6600", "Max Verstappen", "Privéjet · PH-UTL", "Uit beeld", "Gezien 2 dagen geleden")}</div></div>`;
 }
 
+
+// ------------------------------------------------------------------ extra Mac screens (same SwiftUI screens, macOS window)
+const stripIOS = (html) => html.replace(/<div class="sb"[\s\S]*?<\/span><\/div>/, "").replace(/<div class="tabs"[\s\S]*$/, "</div>");
+function macPage(active, inner, back) {
+  return `<div class="ui">${macBar(active, back)}<div style="position:absolute;top:52px;left:0;right:0;bottom:0;overflow:hidden">
+    <div style="position:relative;width:860px;height:100%;margin:0 auto">${inner}</div></div></div>`;
+}
+const lc = (k, v, vc) => `<div class="li" style="min-height:44px"><div class="m"><b style="font-weight:400">${k}</b></div><span style="color:${vc || "#6b6b70"}">${v}</span></div>`;
+function scrDetail() {
+  return `<div class="ui"><div style="position:absolute;top:-30px;left:0;right:0">
+    <div class="sec"><div class="grp" style="padding:22px 16px;text-align:center">
+      <img src="${IMG}heli_lifeliner_ec135.webp" style="width:260px;height:96px;object-fit:contain">
+      <div style="font-size:15px;color:#6b6b70;margin-top:8px">Traumahelikopter · basis Volkel</div>
+      <div style="display:inline-block;margin-top:10px;font-size:13px;font-weight:700;color:#22a447;padding:4px 12px;border-radius:99px;background:rgba(52,199,89,.15)">In de lucht</div>
+      <div style="font-size:15px;margin-top:8px">➤ Boven Ede</div></div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 4px">
+    <div><div class="sec"><div class="grp">${lc("Hoogte", "460 m")}${lc("Snelheid", "241 km/u")}${lc("Koers", "250° W")}${lc("Afstand", "12,4 km")}${lc("In de lucht sinds", "10:09")}${lc("Positie", "4 s oud")}${lc("Basis", "Volkel")}${lc("Roepnaam", "LIFELN3")}</div></div>
+      <div class="sec"><h3>Route op de kaart</h3><div class="grp" style="padding:8px"><div class="seg" style="margin:0"><div class="on">Kort (1 uur)</div><div>Lang (6 uur)</div></div></div></div></div>
+    <div><div class="sec"><h3>Weer bij het toestel</h3><div class="grp" style="padding:14px 16px">
+        <div style="display:flex;align-items:center;gap:14px"><span style="font-size:40px">⛅</span><div><div style="font-size:28px;font-weight:600">8°</div><div style="font-size:14px;color:#6b6b70">Half bewolkt</div></div></div>
+        ${[["Wind", "18 km/u ZW"], ["Windstoten", "31 km/u"], ["Zicht", "9 km"], ["Bewolking", "60%"]].map(([k, v]) => `<div style="display:flex;justify-content:space-between;font-size:15px;margin-top:9px"><span style="color:#6b6b70">${k}</span><span>${v}</span></div>`).join("")}</div></div>
+      <div class="sec"><div class="grp">${["★ Zet in favorieten", "⇪ Deel", "⚠︎ Dit toestel klopt niet"].map((t) => `<div class="li" style="min-height:44px;color:#2747e8">${t}</div>`).join("")}</div></div>
+      <div class="sec"><h3>Vluchten (30 dagen)</h3><div class="grp">
+        <div class="fl" style="padding:10px 16px">${I.dep}10:09 – nog in de lucht<span class="s">18 min · 52 km</span></div>
+        <div class="fl" style="padding:10px 16px">${I.arr}07:42 – 08:31<span class="s">49 min · 96 km</span></div>
+        <div class="fl" style="padding:10px 16px">${I.arr}gisteren 16:05 – 16:58<span class="s">53 min · 104 km</span></div></div></div></div>
+    </div></div></div>`;
+}
+const pin = (x, y, c, ic) => `<div style="position:absolute;left:${x}px;top:${y}px;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center">
+  <div style="width:34px;height:34px;border-radius:50%;background:${c};display:grid;place-items:center;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3)">${ic}</div><i style="width:3px;height:10px;background:${c};display:block"></i></div>`;
+function scrFlightMap(W, H) {
+  // the flight 07:42–08:31 of Lifeliner 3: basis Volkel → Radboudumc → back, on the full-window map
+  const m = { zoom: 1.7, dx: -0.2, dy: -0.12, ac: [], trail: "M830 382 C815 390 800 395 790 400 C785 480 775 560 765 620 C755 680 748 710 745 735" };
+  const S = Math.max(W, H) * m.zoom, ox = (W - S) / 2 + m.dx * S, oy = (H - S) / 2 + m.dy * S, at = (x, y) => [ox + (x / 1000) * S, oy + (y / 1000) * S];
+  const [ax, ay] = at(830, 382), [bx, by] = at(745, 735);
+  return `<div class="ui">${mapLayer(W, H, m).replace('stroke-width="' + (3.4 * 1000 / S) + '"', 'stroke-width="' + (5 * 1000 / S) + '"')}${macBar(2, "Historie")}
+    ${pin(ax, ay, "#22c55e", "✈")}${pin(bx, by, "#ef4444", "✈")}
+    <div class="cap" style="left:${W / 2 - 230}px;width:460px;top:66px;justify-content:center"><span class="dot" style="background:#9333ea"></span>Lifeliner 3 · 07:42 – 08:31 · 49 min · 96 km</div></div>`;
+}
+
+// ------------------------------------------------------------------ extra Apple TV screens (TVMapView / TVListView / TVInfoView)
+function tvTabs(on) {
+  return `<div style="position:absolute;top:40px;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:8px;border-radius:99px;background:rgba(20,24,38,.72);backdrop-filter:blur(30px);z-index:20">
+    ${["Kaart", "Toestellen", "Info"].map((t, i) => `<span style="font-size:29px;font-weight:600;padding:12px 34px;border-radius:99px;${i === on ? "background:#fff;color:#000" : "color:#fff"}">${t}</span>`).join("")}</div>`;
+}
+function tvSide(rows, focus, weer) {
+  return `<div style="position:absolute;right:60px;top:140px;bottom:60px;width:520px;border-radius:36px;background:rgba(20,24,38,.8);backdrop-filter:blur(30px);color:#fff;padding:34px;z-index:10">
+    <div style="font-size:31px;font-weight:700;margin-bottom:${weer ? 10 : 22}px">In de lucht</div>
+    ${weer ? `<div style="font-size:21px;color:#fb923c;font-weight:600;margin-bottom:20px">☁︎ ${weer}</div>` : ""}
+    ${rows.map(([img, n, b, v], i) => `<div style="display:flex;gap:18px;align-items:center;padding:16px;border-radius:22px;margin-bottom:10px;${i === focus ? "background:rgba(255,255,255,.16);transform:scale(1.03)" : ""}">
+      <img src="${IMG}${img}.webp" style="width:120px;height:44px;object-fit:contain"><div><div style="font-size:27px;font-weight:600">${n}</div><div style="font-size:21px;opacity:.7">${b}</div><div style="font-size:19px;opacity:.55">${v}</div></div></div>`).join("")}
+    <div style="position:absolute;bottom:30px;font-size:19px;opacity:.55">Bijgewerkt 09:41</div></div>`;
+}
+const TV_ROWS = [["heli_lifeliner_ec135", "Lifeliner 3", "Boven Ede", "460 m · 241 km/u"], ["heli_lifeliner_ec135", "Lifeliner 1", "Boven Amsterdam", "310 m · 198 km/u"],
+  ["heli_politie_aw139", "Zulu 26", "Boven Gouda", "260 m · 150 km/u"], ["heli_politie_ec135", "Zulu 05", "Boven Utrecht", "420 m · 176 km/u"], ["lucht_chinook", "Chinook", "Boven Veenendaal", "610 m · 220 km/u"]];
+function tvMap(v) {
+  const W = 1920, H = 1080;
+  if (v === "route") {   // Lifeliner 3 chosen: zoomed in with its route of the last hour
+    const m = { mw: 150, zoom: 2.3, dx: -0.24, dy: -0.07, sel: "ll3", ac: ["ll3", "ch"], at: { ll3: [660, 555], ch: [600, 640] }, trail: TRAIL_LL3 };
+    return `<div class="ui" style="background:#000">${mapLayer(W, H, m).replace(/stroke="#9333ea" stroke-width="[\d.]+"/, 'stroke="#9333ea" stroke-dasharray="14 9" stroke-width="5"')}${tvTabs(0)}${tvSide(TV_ROWS, 0)}</div>`;
+  }
+  if (v === "weer") {    // weather limit from KNMI and a place where several helicopters are together
+    const S = W * 1.0, ox = (W - S) / 2 - 0.12 * S, oy = (H - S) / 2, at = (x, y) => `left:${ox + (x / 1000) * S}px;top:${oy + (y / 1000) * S}px`;
+    const ring = `<div style="position:absolute;${at(445, 495)};width:70px;height:70px;transform:translate(-50%,-50%);border-radius:50%;background:rgba(239,68,68,.35);border:4px solid #ef4444"></div>`;
+    const m = { mw: 120, zoom: 1.0, dx: -0.12, ac: ["ll1", "z5", "z26", "ll3"], at: { z5: [455, 500], ll3: [435, 488] } };
+    return `<div class="ui" style="background:#000">${mapLayer(W, H, m).replace('<div class="mk', ring + '<div class="mk')}${tvTabs(0)}${tvSide([TV_ROWS[3], ["heli_lifeliner_ec135", "Lifeliner 3", "Boven Utrecht", "120 m · 95 km/u"], TV_ROWS[1], TV_ROWS[2]], 0, "Code geel: dichte mist in het westen")}</div>`;
+  }
+  // Max Verstappen's jet over the Netherlands
+  AC.max = { naam: "Max Verstappen", img: "lucht_verstappen", c: "#ff6600", x: 560, y: 330, w: 0 };
+  const m = { mw: 120, zoom: 1.0, dx: -0.12, sel: "max", ac: ["max", "ll1", "z5", "z26", "kw"], at: { max: [520, 330] } };
+  return `<div class="ui" style="background:#000">${mapLayer(W, H, m)}${tvTabs(0)}${tvSide([["lucht_verstappen", "Max Verstappen", "Boven Hilversum", "7.900 m · 780 km/u"], ...TV_ROWS.slice(1, 4)], 0)}</div>`;
+}
+function tvList(page) {
+  const rows = page === 2
+    ? [["lucht_kustwacht_aw189", "#0891b2", "Kustwacht", "Kustwacht helikopter · AW189", "Op de basis", "Den Helder"],
+       ["lucht_kustwacht_dash8", "#0891b2", "Kustwacht PH-CGC", "Kustwacht vliegtuig · Dash 8", "In de lucht", "Boven de Waddenzee"],
+       ["lucht_chinook", "#7d9148", "Chinook", "Defensie · CH-47", "In de lucht", "Boven Veenendaal"],
+       ["lucht_nh90", "#7d9148", "NH90", "Defensie · NH90", "Op de basis", "De Kooy"],
+       ["lucht_kmar", "#d97706", "Marechaussee", "Koninklijke Marechaussee", "Op de basis", "Schiphol"],
+       ["lucht_phgov", "#6b7280", "PH-GOV", "Regeringsvliegtuig", "Uit beeld", "Gezien 3 dagen geleden"],
+       ["lucht_verstappen", "#ff6600", "Max Verstappen", "Privéjet · PH-UTL", "Uit beeld", "Gezien 2 dagen geleden"]]
+    : [["heli_lifeliner_ec135", "#9333ea", "Lifeliner 3", "Traumahelikopter · basis Volkel", "In de lucht", "Boven Ede"],
+       ["heli_lifeliner_ec135", "#9333ea", "Lifeliner 1", "Traumahelikopter · basis Amsterdam", "In de lucht", "Boven Amsterdam"],
+       ["heli_politie_aw139", "#3f74d8", "Zulu 26", "Politiehelikopter · PH-PXZ", "In de lucht", "Boven Gouda"],
+       ["heli_politie_ec135", "#3f74d8", "Zulu 05", "Politiehelikopter · PH-PXE", "In de lucht", "Boven Utrecht"],
+       ["heli_lifeliner_ec135", "#9333ea", "Lifeliner 2", "Traumahelikopter · basis Rotterdam", "Op de basis", "Rotterdam The Hague Airport"],
+       ["heli_lifeliner_ec135", "#9333ea", "Lifeliner 4", "Traumahelikopter · basis Groningen", "Op de basis", "Groningen Airport Eelde"],
+       ["heli_politie_ec135", "#3f74d8", "Zulu 04", "Politiehelikopter · PH-PXD", "Op de basis", "Schiphol-Oost"]];
+  const focus = page === 2 ? 1 : 0;
+  return `<div class="ui" style="background:linear-gradient(180deg,#1b2340,#0d111c);color:#fff">${tvTabs(1)}
+    <div style="position:absolute;left:90px;top:150px;font-size:58px;font-weight:700">Toestellen</div>
+    <div style="position:absolute;left:90px;right:90px;top:250px">
+    ${rows.map(([img, c, n, sub, st, pl], i) => `<div style="display:flex;align-items:center;gap:24px;padding:16px 26px;border-radius:22px;margin-bottom:12px;background:${i === focus ? "#fff" : "rgba(255,255,255,.08)"};color:${i === focus ? "#000" : "#fff"};${i === focus ? "transform:scale(1.02);box-shadow:0 24px 50px rgba(0,0,0,.45)" : ""}">
+      <div style="width:140px;height:62px;border-radius:14px;background:${c}33;display:grid;place-items:center"><img src="${IMG}${img}.webp" style="height:52px;max-width:92%;object-fit:contain"></div>
+      <div style="flex:1"><div style="font-size:29px;font-weight:700">${n}</div><div style="font-size:21px;opacity:.65">${sub}</div></div>
+      <div style="text-align:right"><div style="font-size:23px;font-weight:700;color:${st === "In de lucht" ? (i === focus ? "#15803d" : "#22c55e") : "inherit"}">${st}</div><div style="font-size:19px;opacity:.6">${pl}</div></div></div>`).join("")}</div></div>`;
+}
+function tvInfo(page) {
+  const tg = (t, on, c) => `<div style="display:flex;align-items:center;gap:18px;padding:18px 26px;border-radius:18px;margin-bottom:10px;background:rgba(255,255,255,.08)">${c ? `<i style="width:18px;height:18px;border-radius:50%;background:${c};display:block"></i>` : ""}<span style="flex:1;font-size:27px">${t}</span><span style="font-size:25px;opacity:.7">${on ? "Aan" : "Uit"}</span></div>`;
+  const h = (t) => `<div style="font-size:23px;font-weight:600;opacity:.55;margin:26px 0 12px 8px;text-transform:uppercase">${t}</div>`;
+  const body = page === 2
+    ? `${h("Over 112Heli")}<div style="padding:24px 26px;border-radius:18px;background:rgba(255,255,255,.08);font-size:26px;line-height:1.45">Alles wat vliegt voor de hulpdiensten, live: Lifeliners, politiehelikopters (Zulu), Kustwacht, Defensie, Marechaussee en PH-GOV. En voor de lol de jet van Max Verstappen.<div style="opacity:.55;margin-top:12px;font-size:22px">Posities: adsb.lol (ODbL). Ziekenhuizen en bases: OpenStreetMap (ODbL).</div></div>
+       ${h("Ontdekken")}<div style="display:flex;align-items:center;gap:22px;padding:22px 26px;border-radius:18px;background:#fff;color:#000;transform:scale(1.02);box-shadow:0 24px 50px rgba(0,0,0,.45)"><img src="../../website/web/assets/img/app-icon.png" style="width:78px;height:78px;border-radius:18px"><div style="flex:1"><div style="font-size:28px;font-weight:700">Meer apps van de ontwikkelaar</div><div style="font-size:22px;opacity:.6">Apps voor iPhone, iPad, Apple TV en Homey</div></div><span style="font-size:23px;font-weight:700;color:#fff;background:#2747e8;padding:10px 24px;border-radius:99px">Bekijk</span></div>
+       <div style="text-align:center;margin-top:34px;font-size:21px;opacity:.5">112Heli 1.0.0 · gemaakt door LRvdLinden</div>`
+    : `${h("Weergave")}<div style="display:flex;align-items:center;padding:18px 26px;border-radius:18px;background:#fff;color:#000;transform:scale(1.02);box-shadow:0 24px 50px rgba(0,0,0,.45)"><span style="flex:1;font-size:27px">Weergave</span><span style="font-size:25px;opacity:.6">Donker</span></div>
+       ${h("Wat wil je zien")}${tg("🚁  Helikopters", 1)}${tg("✈︎  Vliegtuigen", 1)}${tg("Offline toestellen verbergen", 0)}`;
+  return `<div class="ui" style="background:linear-gradient(180deg,#1b2340,#0d111c);color:#fff">${tvTabs(2)}
+    <div style="position:absolute;left:90px;top:150px;font-size:58px;font-weight:700">Info</div>
+    <div style="position:absolute;left:330px;right:330px;top:230px">${body}</div></div>`;
+}
+
 // ------------------------------------------------------------------ marketing heroes (header / search results)
 function hero(W, H) {
   const u = Math.min(W / 1920, H / 1080);   // unit
@@ -380,7 +494,9 @@ let html = "";
 if (P.kind === "header" || P.kind === "search") {
   html = hero(W, H);
 } else if (P.kind === "tv") {
-  html = `<div style="position:absolute;left:0;top:0;width:1920px;height:1080px;transform:scale(${W / 1920});transform-origin:0 0">${tvScreen(P.screen)}</div>`;
+  const tv = { tv_route: () => tvMap("route"), tv_weer: () => tvMap("weer"), tv_max: () => tvMap("max"), tv_lijst: () => tvList(1), tv_lijst2: () => tvList(2),
+    tv_info: () => tvInfo(1), tv_info2: () => tvInfo(2) }[P.screen];
+  html = `<div style="position:absolute;left:0;top:0;width:1920px;height:1080px;transform:scale(${W / 1920});transform-origin:0 0">${tv ? tv() : tvScreen(P.screen)}</div>`;
 } else {
   const isPhone = P.kind === "iphone", isPad = P.kind === "ipad";
   const hs = isPhone ? W * 0.083 : isPad ? W * 0.062 : W * 0.04;
@@ -392,7 +508,12 @@ if (P.kind === "header" || P.kind === "search") {
     dev = tablet(W, H, scr, lw, lh);
   } else {
     const lw = 1440, lh = 860;
-    const scr = P.screen === "mac_lijst" ? wideList(lw, lh, "toestellen").replace(/<div class="tabs"[\s\S]*?<\/div><\/div>$/, "") : wideMap(lw, lh, { mac: 1, card: P.screen === "mac_kaart", map: { mw: 96, zoom: P.screen === "mac_kaart" ? 1.5 : 1.0, sel: P.screen === "mac_kaart" ? "ll3" : null, trail: P.screen === "mac_kaart" ? TRAIL_LL3 : null, dy: P.screen === "mac_kaart" ? -0.04 : 0, dx: P.screen === "mac_kaart" ? -0.13 : 0 } });
+    const withMax = () => { AC.max = { naam: "Max Verstappen", img: "lucht_verstappen", c: "#ff6600", x: 560, y: 330, w: 0 }; };
+    const extra = { mac_toestellen: () => macPage(1, stripIOS(scrList(860, lh))), mac_detail: () => macPage(1, scrDetail(), "Toestellen"),
+      mac_historie: () => macPage(2, stripIOS(scrHistory(860, lh))), mac_vlucht: () => scrFlightMap(lw, lh),
+      mac_instellingen: () => macPage(3, stripIOS(scrSettings(860, lh))),
+      mac_max: () => withMax() || wideMap(lw, lh, { mac: 1, inAir: 7, map: { mw: 96, sel: "max", ac: ["ll1", "z5", "z26", "kw", "ll3", "max"], at: { max: [520, 330] } } }) }[P.screen];
+    const scr = extra ? extra() : P.screen === "mac_lijst" ? wideList(lw, lh, "toestellen").replace(/<div class="tabs"[\s\S]*?<\/div><\/div>$/, "") : wideMap(lw, lh, { mac: 1, card: P.screen === "mac_kaart", map: { mw: 96, zoom: P.screen === "mac_kaart" ? 1.5 : 1.0, sel: P.screen === "mac_kaart" ? "ll3" : null, trail: P.screen === "mac_kaart" ? TRAIL_LL3 : null, dy: P.screen === "mac_kaart" ? -0.04 : 0, dx: P.screen === "mac_kaart" ? -0.13 : 0 } });
     dev = mac(W, H, scr, lw, lh);
   }
   html = `<div class="bg">${rings()}</div>${headline(isPhone ? H * 0.045 : isPad ? H * 0.04 : H * 0.05, hs)}${dev}`;

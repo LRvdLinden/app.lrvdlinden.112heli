@@ -34,8 +34,16 @@ PAD = [
 MAC = [
     ("mac_overzicht", "Alles wat vliegt voor de <b>hulpdiensten</b>", "Live op de kaart, ook op je Mac"),
     ("mac_kaart", "Waar vliegt de <b>Lifeliner</b> nu?", "Route, hoogte, snelheid en waar hij was"),
+    ("mac_toestellen", "Lifeliner, Zulu en <b>Kustwacht</b>", "In de lucht, op de basis of uit beeld"),
+    ("mac_detail", "Alles over <b>één toestel</b>", "Hoogte, weer ter plaatse en vluchten van 30 dagen"),
+    ("mac_historie", "Alle vluchten van <b>30 dagen</b>", "Van opstijgen tot landingsplek"),
+    ("mac_vlucht", "Elke vlucht <b>terugkijken</b>", "Van vertrek tot einde op de kaart"),
+    ("mac_instellingen", "Jouw zones, jouw <b>meldingen</b>", "Weet wat er boven je wijk vliegt"),
+    ("mac_max", "En volg <b>Max Verstappen</b>", "Zijn jet staat er gewoon tussen"),
 ]
-TV = [("tv_kaart", "", ""), ("tv_toestellen", "", "")]
+TV = [("tv_kaart", "", ""), ("tv_toestellen", "", ""), ("tv_route", "", ""), ("tv_weer", "", ""), ("tv_max", "", ""),
+      ("tv_lijst2", "", ""), ("tv_info", "", ""), ("tv_info2", "", "")]
+TV_FILE = {"tv_toestellen": "toestellen", "tv_lijst2": "toestellen2"}
 
 JOBS = []
 for i, (s, t, sub) in enumerate(PHONE, 1):
@@ -48,7 +56,8 @@ for i, (s, t, sub) in enumerate(MAC, 1):
     JOBS.append((f"screenshots/nl-NL/mac/{i:02d}_{s.replace('mac_', '')}_{{w}}x{{h}}.png", dict(kind="mac", screen=s, title=t, sub=sub, W=2880, H=1800),
                  [(2880, 1800), (2560, 1600), (1440, 900), (1280, 800)]))
 for i, (s, _, _) in enumerate(TV, 1):
-    JOBS.append((f"screenshots/nl-NL/appletv/{i:02d}_{s.replace('tv_', '')}_{{w}}x{{h}}.png", dict(kind="tv", screen=s, title="", sub="", W=1920, H=1080),
+    screen = "tv_lijst" if s == "tv_toestellen" else s   # the list as rows, like TVListView (was a grid)
+    JOBS.append((f"screenshots/nl-NL/appletv/{i:02d}_{TV_FILE.get(s, s.replace('tv_', ''))}_{{w}}x{{h}}.png", dict(kind="tv", screen=screen, title="", sub="", W=1920, H=1080),
                  [(3840, 2160), (1920, 1080)]))
 for kind, sizes in {"header": [(5244, 2950), (3840, 1646)], "search": [(5244, 2950), (3840, 2560), (1920, 1280)]}.items():
     for (w, h) in sizes:
