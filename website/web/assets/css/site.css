@@ -361,3 +361,9 @@ table.flights th { color: var(--muted); font-weight: 500; font-size: .82rem; }
 table.flights.clickable tbody tr { cursor: pointer; transition: background .15s; }
 table.flights.clickable tbody tr:hover, table.flights.clickable tbody tr:focus { background: rgba(255,255,255,.05); outline: none; }
 .minimap { scroll-margin-top: 90px; }
+
+/* official App Store badge (Apple marketing tools) */
+.hero-actions { align-items: center; }
+.hero-actions .appstore-badge img { width: 180px !important; height: 60px !important; }
+.appstore-badge { line-height: 0; border-radius: 14px; transition: transform .15s ease; }
+.appstore-badge:hover { transform: translateY(-2px); }

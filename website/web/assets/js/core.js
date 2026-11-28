@@ -140,7 +140,7 @@ export function initChrome() {
   document.querySelectorAll("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));
   document.querySelectorAll("[data-version]").forEach((el) => (el.textContent = CFG.version));
   document.querySelectorAll("[data-appstore]").forEach((a) => {
-    if (CFG.appStoreURL) { a.href = CFG.appStoreURL; a.querySelector("span") && (a.querySelector("span").textContent = "Download in de App Store"); }
+    if (CFG.appStoreURL) a.href = CFG.appStoreURL;   // keep the short label ("Download") in the menu
     else a.addEventListener("click", (e) => { e.preventDefault(); a.querySelector("span") && (a.querySelector("span").textContent = "Binnenkort in de App Store"); });
   });
   reveal();

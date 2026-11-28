@@ -10,7 +10,7 @@ import re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, "web")
 SITE = "https://112heli.lrvdlinden.app"
-V = "6"  # cache-buster for css/js
+V = "7"  # cache-buster for css/js
 
 
 OG = {  # page -> og image (NL), alt text
@@ -196,7 +196,9 @@ home = f"""<main>
       <p class="lead reveal" style="--d:.16s">Lifeliners, politiehelikopters, Kustwacht, Defensie en meer op één kaart. Zie wie er opstijgt, waar ze landen en wat er boven jouw wijk vliegt.</p>
       <div class="hero-actions reveal" style="--d:.24s">
         <a class="btn btn-primary" href="/kaart/">Open de live kaart</a>
-        <a class="btn btn-ghost" href="#download" data-appstore><span>Download de app</span></a>
+        <a class="appstore-badge" href="https://apps.apple.com/nl/app/112heli/id6834746641?itscg=30200&itsct=apps_box_badge&mttnsubad=6834746641" style="display: inline-block;">
+    <img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/white/nl-nl?releaseDate=1795824000" alt="Download on the App Store" style="width: 246px; height: 82px; vertical-align: middle; object-fit: contain;" />
+    </a>
       </div>
       <p class="muted reveal" style="--d:.3s;font-size:.9rem">Voor iPhone, iPad, Mac en Apple TV · <span class="badge-112">112</span></p>
       <div id="weer" class="banner weer" hidden></div>
@@ -279,7 +281,9 @@ home = f"""<main>
     <img class="appicon reveal" src="/assets/img/app-icon.png" alt="112Heli app-icoon" width="128" height="128">
     <h2 class="reveal">112Heli in je broekzak</h2>
     <p class="lead reveal" style="margin:0 auto 26px">Gratis. Met pushmeldingen, widgets, Live Activities en een meldkamerscherm op je Apple TV.</p>
-    <a class="btn btn-primary reveal" href="#download" data-appstore><span>Binnenkort in de App Store</span></a>
+    <a class="appstore-badge reveal" href="https://apps.apple.com/nl/app/112heli/id6834746641?itscg=30200&itsct=apps_box_badge&mttnsubad=6834746641" style="display: inline-block;">
+    <img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/white/nl-nl?releaseDate=1795824000" alt="Download on the App Store" style="width: 246px; height: 82px; vertical-align: middle; object-fit: contain;" />
+    </a>
     <div class="platforms reveal"><span>iPhone</span><span>iPad</span><span>Mac</span><span>Apple TV</span></div>
   </div>
 </section>
@@ -293,7 +297,7 @@ page("/", "Lifeliner en politiehelikopter live op de kaart | 112Heli", HOME_DESC
         ORG,
         {"@type": "MobileApplication", "name": "112Heli", "operatingSystem": "iOS 17, iPadOS 17, macOS 14, tvOS 17",
          "applicationCategory": "NavigationApplication", "inLanguage": "nl", "description": HOME_DESC, "url": SITE + "/",
-         "image": SITE + "/assets/img/app-icon.png", "author": {"@id": ORG["@id"]},
+         "image": SITE + "/assets/img/app-icon.png", "author": {"@id": ORG["@id"]}, "downloadUrl": "https://apps.apple.com/nl/app/112heli/id6834746641",
          "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}))
 
 # ------------------------------------------------------------------ live map (no footer: full screen)
