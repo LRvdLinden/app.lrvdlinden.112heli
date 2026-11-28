@@ -22,7 +22,10 @@ p{font-weight:500;color:#e6ecff}
 const IMG = "../../website/web/assets/img/";
 const kind = location.hash.slice(1);
 const root = document.getElementById("root");
-if (kind === "hook") {
+if (kind === "hookbg") {   // opening without helicopters: they fly in with ffmpeg (social/reel/build.py)
+  root.innerHTML = `<div class="c" style="top:330px"><h1 style="font-size:132px">Hoor je een <b>helikopter</b>?</h1>
+      <p style="font-size:50px;margin-top:44px">Zie meteen welke het is en waar hij heen gaat.</p></div>`;
+} else if (kind === "hook") {
   root.innerHTML = `
     <div class="c" style="top:330px"><h1 style="font-size:132px">Hoor je een <b>helikopter</b>?</h1>
       <p style="font-size:50px;margin-top:44px">Zie meteen welke het is en waar hij heen gaat.</p></div>
