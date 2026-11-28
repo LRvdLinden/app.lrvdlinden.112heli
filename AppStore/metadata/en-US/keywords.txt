@@ -1,1 +1,1 @@
-helicopter,air ambulance,police,netherlands,dutch,coastguard,military,adsb,flight tracker,chinook
+helicopter,police,netherlands,dutch,coastguard,military,adsb,flight radar,chinook,emergency,112

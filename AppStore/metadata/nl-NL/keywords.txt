@@ -1,1 +1,1 @@
-helikopter,lifeliner,zulu,politie,traumaheli,kustwacht,defensie,p2000,adsb,radar,vliegtuig,chinook
+helikopter,traumaheli,politieheli,kustwacht,defensie,p2000,112,ambulance,radar,adsb,chinook,mmt

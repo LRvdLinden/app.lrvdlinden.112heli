@@ -1,30 +1,34 @@
-Hoor je een helikopter en vraag je je af waar hij heen gaat? Met 112Heli zie je live alles wat voor de hulpdiensten vliegt boven Nederland: de Lifeliners (traumahelikopters), de politiehelikopters (Zulu), de Kustwacht, Defensie, de Marechaussee en het regeringsvliegtuig. En voor de lol ook de jet van Max Verstappen.
+Hoor je een helikopter en wil je weten waar hij heen gaat? 112Heli laat live zien wat er boven Nederland vliegt voor de hulpdiensten: de Lifeliners, de politiehelikopters (Zulu), de Kustwacht, Defensie, de Marechaussee en het regeringsvliegtuig. En voor de lol de jet van Max Verstappen, ook als hij in het buitenland vliegt.
 
 LIVE KAART
-• Alle toestellen op Apple Kaarten, met hun eigen tekening en naam
-• Tik op een toestel voor koers, hoogte en snelheid, en waar het nu boven vliegt
-• Bekijk de route van deze vlucht, de laatste 30 minuten of 2 uur, en speel de vlucht terug
-• Waar geweest: een lijst van plaatsen met tijden, en de laatste vluchten met duur en afstand
+• Elk toestel met zijn eigen tekening en naam op Apple Kaarten
+• Tik op een toestel: koers, hoogte, snelheid en waar het nu boven vliegt
+• De route van deze vlucht, de laatste 30 minuten of 2 uur, en speel hem terug
+• Waar geweest: plaatsen met tijden en de laatste vluchten met duur en afstand
 • Ziekenhuizen en helikopterbases op de kaart
-• Verberg toestellen die niet vliegen met één tik
+• Rustige kaartkleuren, satelliet of hybride
 
 MELDINGEN
 • Een melding als een Lifeliner of Zulu opstijgt in jouw gebied
-• Eigen zones: een melding als er iets boven je wijk of plaats vliegt
-• Een melding bij meerdere helikopters op één plek, vaak bij een groot incident
-• Favorieten: een melding als ze opstijgen of landen, en als ze van roepnaam wisselen
+• Eigen zones: weet wat er boven je wijk of plaats vliegt
+• Een melding als meerdere helikopters op één plek zijn, vaak bij een groot incident
+• Favorieten: opstijgen, landen en een nieuwe roepnaam
 • Een eigen helikoptergeluid
 
-MEER
-• Lijst van alle toestellen: in de lucht, op de basis, op de grond of uit beeld
-• Historie van 30 dagen, met de landingsplek: ziekenhuis, basis of op locatie
+ALLES OVER EEN TOESTEL
+• Status: in de lucht, op de basis, op de grond of uit beeld
+• Het weer bij het toestel: wind, windstoten, zicht en bewolking
+• Alle vluchten van de afgelopen 30 dagen, met de landingsplek
 • Volg een toestel op je toegangsscherm met een Live Activity
-• Widgets voor wat er in de lucht is en voor je favorieten
-• Weer dat vliegen beperkt (KNMI)
-• Ook op iPad, Mac en Apple TV
+
+OP AL JE APPARATEN
+• iPhone en iPad, met widgets voor wat er in de lucht is en voor je favorieten
+• Mac, in een eigen venster naast je werk
+• Apple TV: een grote meldkamerkaart met ernaast alles wat vliegt
+• Weer dat vliegen beperkt, van het KNMI
 
 PRIVACY
-Geen account, geen advertenties en geen tracking. Je locatie wordt alleen gebruikt als je dat toestaat, afgerond op ongeveer een kilometer.
+Geen account, geen advertenties en geen tracking. Je locatie gebruiken we alleen als je dat toestaat, afgerond op ongeveer een kilometer.
 
 GOED OM TE WETEN
 112Heli toont signalen die toestellen zelf openbaar uitzenden (ADS-B, via adsb.lol). Een toestel dat zijn positie niet uitzendt, staat niet op de kaart. 112Heli is een onafhankelijke app en hoort niet bij de politie, de ANWB, de Kustwacht of Defensie.
