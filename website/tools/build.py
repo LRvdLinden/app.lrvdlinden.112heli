@@ -10,7 +10,7 @@ import re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, "web")
 SITE = "https://112heli.lrvdlinden.app"
-V = "8"  # cache-buster for css/js
+V = "9"  # cache-buster for css/js
 
 
 OG = {  # page -> og image (NL), alt text
@@ -258,7 +258,7 @@ home = f"""<main>
     <div class="center">
       <span class="eyebrow reveal">Alles wat vliegt</span>
       <h2 class="reveal">Zeventien soorten, elk met een eigen tekening</h2>
-      <p class="lead reveal">Van Lifeliner tot Chinook en van Kustwacht tot het regeringsvliegtuig en de NAVO AWACS. Bij Defensie alleen Nederlandse toestellen.</p>
+      <p class="lead reveal">Van Lifeliner tot Chinook en van Kustwacht tot het regeringsvliegtuig en de NAVO AWACS. Bij Defensie alleen Nederlandse toestellen, die je net als PH-GOV en Max overal ter wereld ziet.</p>
     </div>
     <div class="gallery" id="gallery"></div>
   </div>

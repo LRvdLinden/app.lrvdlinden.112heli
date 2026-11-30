@@ -56,6 +56,8 @@ export const TYPES = [
     tekst: "Viermotorig transportvliegtuig voor vracht, militairen en hulpgoederen." },
   { id: "les", titel: "Lesvliegtuig", sub: "Pilatus PC-7", img: "lucht_les", soort: "defensie",
     tekst: "Hierin leren nieuwe vliegers van de luchtmacht vliegen." },
+  { id: "reaper", titel: "MQ-9 Reaper", sub: "Onbemand · Leeuwarden", img: "lucht_reaper", soort: "defensie",
+    tekst: "De onbemande verkenner van de luchtmacht, bestuurd vanaf de grond. Lange vleugels, een propeller achterop en een camerabol onder de neus." },
   { id: "vliegtuig", titel: "Overig vliegtuig", sub: "Defensie", img: "lucht_vliegtuig", soort: "defensie",
     tekst: "Andere Nederlandse militaire vliegtuigen." },
   { id: "kmar", titel: "Koninklijke Marechaussee", sub: "Patrouillevliegtuig", img: "lucht_kmar", soort: "kmar",
@@ -63,7 +65,7 @@ export const TYPES = [
   { id: "phgov", titel: "Regeringsvliegtuig", sub: "PH-GOV · Boeing 737", img: "lucht_phgov", soort: "regering",
     tekst: "Het vliegtuig van de Nederlandse regering en het Koninklijk Huis." },
   { id: "verstappen", titel: "Max Verstappen", sub: "PH-UTL · Falcon 8X", img: "lucht_verstappen", soort: "bijzonder",
-    tekst: "Voor de lol: de privéjet van de wereldkampioen. Vliegt hij boven Nederland, dan zie je hem." },
+    tekst: "Voor de lol: de privéjet van de wereldkampioen. Waar ter wereld hij ook vliegt, je ziet hem." },
   { id: "awacs", titel: "NAVO AWACS", sub: "E-3A · Geilenkirchen", img: "lucht_awacs", soort: "navo",
     tekst: "Het radarvliegtuig van de NAVO met de grote schotel op de rug. Vliegt vanuit Geilenkirchen, vlak over de grens bij Limburg, en is overal ter wereld te volgen." },
 ];

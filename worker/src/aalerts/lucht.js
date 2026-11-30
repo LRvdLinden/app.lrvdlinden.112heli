@@ -9,6 +9,7 @@ export const isNederlands = (hex) => { const n = parseInt(String(hex || ""), 16)
 /** ICAO type code → [icon, name]. */
 const TYPES = {
   H47: ["chinook", "Chinook"], H64: ["apache", "Apache"], AS32: ["cougar", "Cougar"], AS3B: ["cougar", "Cougar"],
+  Q9: ["reaper", "MQ-9 Reaper"], MQ9: ["reaper", "MQ-9 Reaper"],
   NH90: ["nh90", "NH90"], F35: ["f35", "F-35"], F16: ["f35", "F-16"], C130: ["hercules", "Hercules"], C30J: ["hercules", "Hercules"],
   A400: ["hercules", "A400M"], PC7: ["les", "Pilatus PC-7"], PC21: ["les", "Pilatus PC-21"],
 };
@@ -80,7 +81,9 @@ export function luchtSoort(ac, learned = new Map()) {
   }
   if (KMAR.has(reg) || /MARECHAUSSEE/i.test(owner)) return { soort: "kmar", icoon: "kmar", naam: `Marechaussee ${reg}`.trim() };
   // Defence: only Dutch military aircraft; foreign ones flying over are left out.
-  if (Number(ac.dbFlags) & 1 && isNederlands(hex)) {
+  // The MQ-9 Reaper (drone, Leeuwarden) counts as defence even without the military flag in the database, as in A-Alerts.
+  const fl = String(ac.flight || "").trim().toUpperCase();
+  if ((Number(ac.dbFlags) & 1 || /^NAF\d/.test(fl) || TYPES[type]?.[0] === "reaper") && isNederlands(hex)) {
     // A drawing per known type; a fighter gets the fighter drawing; anything else the general helicopter or aircraft.
     const [icoon, typeNaam] = TYPES[type] || [JAGERS.has(type) ? "f35" : isHeli ? "heli" : "vliegtuig", NAMEN[type] || type];
     // Without a type or registration the callsign is all there is: show that instead of guessing what it is.

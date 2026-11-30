@@ -74,6 +74,7 @@ struct LuchtSoort: Identifiable, Hashable {
         .init(id: "f35", titel: String(localized: "Straaljager"), afbeelding: "lucht_f35", soort: .defensie),
         .init(id: "hercules", titel: String(localized: "Transportvliegtuig"), afbeelding: "lucht_hercules", soort: .defensie),
         .init(id: "les", titel: String(localized: "Lesvliegtuig"), afbeelding: "lucht_les", soort: .defensie),
+        .init(id: "reaper", titel: String(localized: "MQ-9 Reaper (drone)"), afbeelding: "lucht_reaper", soort: .defensie),
         .init(id: "vliegtuig", titel: String(localized: "Overig vliegtuig (Defensie)"), afbeelding: "lucht_vliegtuig", soort: .defensie),
         .init(id: "kustwacht_dash8", titel: String(localized: "Kustwacht vliegtuig"), afbeelding: "lucht_kustwacht_dash8", soort: .kustwacht),
         .init(id: "kustwacht_aw189", titel: String(localized: "Kustwacht helikopter"), afbeelding: "lucht_kustwacht_aw189", soort: .kustwacht),
