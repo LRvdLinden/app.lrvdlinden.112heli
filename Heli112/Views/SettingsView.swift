@@ -180,6 +180,8 @@ struct WhatsNewView: View {
         List {
             Section("Versie 1.0.1") {
                 Label("De NAVO AWACS (E-3A uit Geilenkirchen) op de kaart, waar ter wereld hij ook vliegt", systemImage: "dot.radiowaves.left.and.right")
+                Label("De MQ-9 Reaper van Defensie, met een eigen tekening", systemImage: "airplane")
+                Label("Nederlandse Defensie, het regeringsvliegtuig en Max Verstappen overal ter wereld", systemImage: "globe.europe.africa")
             }
             Section("Versie 1.0.0") {
                 Label("Live kaart met alles wat vliegt voor de hulpdiensten: Lifeliners, Zulu, Kustwacht, Defensie, Marechaussee en PH-GOV", systemImage: "map")

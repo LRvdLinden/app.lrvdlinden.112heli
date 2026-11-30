@@ -578,3 +578,11 @@ test("NAVO AWACS: uit A-Alerts (soort navo, wereldwijd) en via de reserve herken
   const b = classify({ hex: "4d03c5", t: "E3TF", r: "LX-N90446", lat: 51.0, lon: 6.0, seen_pos: 2 });
   assert.equal(b.soort, "navo"); assert.equal(b.icoon, "awacs");
 });
+
+test("MQ-9 Reaper: uit A-Alerts en via de reserve als Defensie herkend, ook zonder militaire vlag", async () => {
+  const viaAA = fromAAlerts({ id: "lucht-480c01", hex: "480c01", soort: "defensie", icoon: "reaper", naam: "MQ-9 Reaper", lat: 53.2, lon: 5.8,
+    hoogte_ft: 20000, snelheid_kt: 170, op_grond: false, gezien: new Date().toISOString() });
+  assert.equal(classify(viaAA).icoon, "reaper");
+  const b = classify({ hex: "480c01", t: "Q9", flight: "NAF61", lat: 53.2, lon: 5.8, seen_pos: 2 });
+  assert.equal(b.soort, "defensie"); assert.equal(b.icoon, "reaper"); assert.equal(b.naam, "MQ-9 Reaper");
+});
