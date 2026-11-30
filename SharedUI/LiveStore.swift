@@ -46,9 +46,19 @@ final class LiveStore: ObservableObject {
         aircraft.filter { (lagen.contains($0.laag) || favorites.contains($0.hex)) && (!hideOffline || $0.isOnline) && toont($0) }
     }
 
+    /// Layers that came with 1.0.1: switched on once, also for people who had set their layers before.
+    private static let nieuwIn101: Set<String> = ["awacs", "tanker", "c17", "rq4", "reaper", "c390", "caracal", "gulfstream", "phgov", "f35"]
+
     private static func loadLagen() -> Set<String> {
-        if let list = UserDefaults.standard.stringArray(forKey: "map.lagen") { return Set(list) }
-        return ["trauma", "politie", "verstappen"]
+        let d = UserDefaults.standard
+        // Default: everything (Lifeliner, Zulu, Coastguard, Defence, NATO, government and Max).
+        guard var lagen = d.stringArray(forKey: "map.lagen").map(Set.init) else { return Set(LuchtSoort.alle.map(\.id)) }
+        if !d.bool(forKey: "map.lagen.101") {
+            lagen.formUnion(nieuwIn101)
+            d.set(Array(lagen), forKey: "map.lagen")
+            d.set(true, forKey: "map.lagen.101")
+        }
+        return lagen
     }
     var airborne: [Aircraft] { aircraft.filter(\.airborne) }
     var favoriteAircraft: [Aircraft] { aircraft.filter { favorites.contains($0.hex) } }

@@ -186,6 +186,7 @@ struct WhatsNewView: View {
                 Label("De NAVO AWACS (E-3A uit Geilenkirchen) op de kaart, waar ter wereld hij ook vliegt", systemImage: "dot.radiowaves.left.and.right")
                 Label("De MQ-9 Reaper van Defensie, met een eigen tekening", systemImage: "airplane")
                 Label("Nieuwe tekeningen: C-390, Caracal, Gulfstream G650, NAVO-tanker, NAVO C-17 en RQ-4D Phoenix", systemImage: "paintbrush")
+                Label("Defensie, NAVO, PH-GOV en Max staan nu standaard aan op de kaart (te kiezen bij Kaartlagen)", systemImage: "square.3.layers.3d")
                 Label("Schrijf een review: rechtstreeks vanuit de instellingen naar de App Store", systemImage: "star.bubble")
                 Label("Nederlandse Defensie, het regeringsvliegtuig en Max Verstappen overal ter wereld", systemImage: "globe.europe.africa")
             }
