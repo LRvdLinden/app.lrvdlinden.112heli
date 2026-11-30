@@ -568,3 +568,13 @@ test("Max en PH-GOV komen uit /v1/lucht?bijzonder=1 van A-Alerts; dan geen losse
     assert.ok(!calls.some((x) => x.includes("workers.dev/v1/lucht?bijzonder")));
   } finally { globalThis.fetch = original; }
 });
+
+test("NAVO AWACS: uit A-Alerts (soort navo, wereldwijd) en via de reserve herkend", async () => {
+  const seen = new Date().toISOString();
+  const viaAA = fromAAlerts({ id: "lucht-4d03c2", hex: "4d03c2", soort: "navo", icoon: "awacs", naam: "NAVO AWACS LX-N90443",
+    registratie: "LX-N90443", lat: 59.9, lon: 21.4, hoogte_ft: 30000, snelheid_kt: 380, op_grond: false, gezien: seen });
+  const a = classify(viaAA);
+  assert.equal(a.soort, "navo"); assert.equal(a.icoon, "awacs"); assert.equal(a.naam, "NAVO AWACS LX-N90443");
+  const b = classify({ hex: "4d03c5", t: "E3TF", r: "LX-N90446", lat: 51.0, lon: 6.0, seen_pos: 2 });
+  assert.equal(b.soort, "navo"); assert.equal(b.icoon, "awacs");
+});

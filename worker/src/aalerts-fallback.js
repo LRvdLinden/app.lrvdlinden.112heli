@@ -6,7 +6,7 @@
 const BIJZONDER_PATH = "/v1/lucht?bijzonder=1";
 const ROOTS = ["https://api.a-alerts.nl"];
 const MAX_AGE_MS = 60_000;
-const ACCEPTED_SOORTEN = new Set(["trauma", "politie", "kustwacht", "defensie", "kmar", "regering", "bijzonder"]);
+const ACCEPTED_SOORTEN = new Set(["trauma", "politie", "kustwacht", "defensie", "kmar", "regering", "bijzonder", "navo"]);
 
 export function fromAAlerts(item, at = Date.now()) {
   if (!item || typeof item !== "object") return null;

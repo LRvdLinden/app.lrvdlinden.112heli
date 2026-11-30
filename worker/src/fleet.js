@@ -13,7 +13,7 @@ const NL = { zuid: 50.7, noord: 53.7, west: 3.1, oost: 7.3 };
 export const inNL = (lat, lon) => lat >= NL.zuid && lat <= NL.noord && lon >= NL.west && lon <= NL.oost;
 
 /** The groups a user can switch on and off (pushmeldingen) – same names as the A-Alerts "soort". */
-export const SOORTEN = ["trauma", "politie", "kustwacht", "defensie", "kmar", "regering", "bijzonder"];
+export const SOORTEN = ["trauma", "politie", "kustwacht", "defensie", "kmar", "regering", "bijzonder", "navo"];
 
 /** Just for fun: Max Verstappen's Dassault Falcon 8X, by airframe address and registration. */
 const BIJZONDER = { "4867e6": { naam: "Max Verstappen", icoon: "verstappen", type: "FA8X" } };

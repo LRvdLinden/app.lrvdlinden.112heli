@@ -178,6 +178,9 @@ struct WhatsNewView: View {
 
     var body: some View {
         List {
+            Section("Versie 1.0.1") {
+                Label("De NAVO AWACS (E-3A uit Geilenkirchen) op de kaart, waar ter wereld hij ook vliegt", systemImage: "dot.radiowaves.left.and.right")
+            }
             Section("Versie 1.0.0") {
                 Label("Live kaart met alles wat vliegt voor de hulpdiensten: Lifeliners, Zulu, Kustwacht, Defensie, Marechaussee en PH-GOV", systemImage: "map")
                 Label("Route, hoogte, snelheid, koers en het weer bij elk toestel", systemImage: "airplane")

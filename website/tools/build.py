@@ -10,7 +10,7 @@ import re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, "web")
 SITE = "https://112heli.lrvdlinden.app"
-V = "7"  # cache-buster for css/js
+V = "8"  # cache-buster for css/js
 
 
 OG = {  # page -> og image (NL), alt text
@@ -258,7 +258,7 @@ home = f"""<main>
     <div class="center">
       <span class="eyebrow reveal">Alles wat vliegt</span>
       <h2 class="reveal">Zeventien soorten, elk met een eigen tekening</h2>
-      <p class="lead reveal">Van Lifeliner tot Chinook en van Kustwacht tot het regeringsvliegtuig. Bij Defensie alleen Nederlandse toestellen.</p>
+      <p class="lead reveal">Van Lifeliner tot Chinook en van Kustwacht tot het regeringsvliegtuig en de NAVO AWACS. Bij Defensie alleen Nederlandse toestellen.</p>
     </div>
     <div class="gallery" id="gallery"></div>
   </div>
@@ -356,7 +356,7 @@ privacy = """<main class="page"><div class="wrap prose">
   <h2>De website</h2>
   <p>De website gebruikt geen cookies en geen statistieken. De kaart komt van Apple Kaarten (MapKit JS); Apple verwerkt daarvoor je IP-adres volgens het eigen privacybeleid.</p>
   <h2>De gegevens over toestellen</h2>
-  <p>Posities komen van adsb.lol (Open Database License): signalen die toestellen zelf openbaar uitzenden. We tonen alleen hulpdiensten, Defensie (alleen Nederlandse toestellen), Kustwacht, Marechaussee, het regeringsvliegtuig en, voor de lol, de jet van Max Verstappen. Vluchten bewaren we 30 dagen.</p>
+  <p>Posities komen van adsb.lol (Open Database License): signalen die toestellen zelf openbaar uitzenden. We tonen alleen hulpdiensten, Defensie (alleen Nederlandse toestellen), Kustwacht, Marechaussee, het regeringsvliegtuig, de NAVO AWACS en, voor de lol, de jet van Max Verstappen. Vluchten bewaren we 30 dagen.</p>
   <h2>Vragen</h2>
   <p>Kijk op de <a href="/support/">hulppagina</a> of via <a href="https://lrvdlinden.app">lrvdlinden.app</a>.</p>
   <p class="muted">Laatst bijgewerkt: november 2026.</p>
