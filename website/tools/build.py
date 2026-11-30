@@ -10,7 +10,24 @@ import re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, "web")
 SITE = "https://112heli.lrvdlinden.app"
-V = "10"  # cache-buster for css/js
+V = "11"  # cache-buster for css/js
+
+
+def soorten_woord():
+    """The number of kinds in core.js (TYPES) as a Dutch word, so the heading always matches the grid."""
+    src = open(os.path.join(WEB, "assets", "js", "core.js"), encoding="utf-8").read()
+    n = src[src.index("export const TYPES"):].split("];", 1)[0].count('{ id: "')
+    een = ["", "een", "twee", "drie", "vier", "vijf", "zes", "zeven", "acht", "negen"]
+    tien = {10: "Tien", 11: "Elf", 12: "Twaalf", 13: "Dertien", 14: "Veertien", 15: "Vijftien", 16: "Zestien", 17: "Zeventien", 18: "Achttien", 19: "Negentien"}
+    tientallen = {2: "twintig", 3: "dertig", 4: "veertig"}
+    if n in tien:
+        return tien[n]
+    t, e = divmod(n, 10)
+    woord = tientallen[t] if e == 0 else een[e] + ("ën" if een[e].endswith("e") else "en") + tientallen[t]
+    return woord[0].upper() + woord[1:]
+
+
+SOORTEN_WOORD = soorten_woord()
 
 
 OG = {  # page -> og image (NL), alt text
@@ -257,8 +274,8 @@ home = f"""<main>
   <div class="wrap">
     <div class="center">
       <span class="eyebrow reveal">Alles wat vliegt</span>
-      <h2 class="reveal">Negentien soorten, elk met een eigen tekening</h2>
-      <p class="lead reveal">Van Lifeliner tot Chinook en van Kustwacht tot het regeringsvliegtuig en de NAVO AWACS. Bij Defensie alleen Nederlandse toestellen, die je net als PH-GOV en Max overal ter wereld ziet.</p>
+      <h2 class="reveal">{SOORTEN_WOORD} soorten, elk met een eigen tekening</h2>
+      <p class="lead reveal">Van Lifeliner tot Chinook, van Kustwacht tot het regeringsvliegtuig en van de C-390 tot de NAVO AWACS. Bij Defensie alleen Nederlandse toestellen, die je net als PH-GOV en Max overal ter wereld ziet.</p>
     </div>
     <div class="gallery" id="gallery"></div>
   </div>
@@ -356,7 +373,7 @@ privacy = """<main class="page"><div class="wrap prose">
   <h2>De website</h2>
   <p>De website gebruikt geen cookies en geen statistieken. De kaart komt van Apple Kaarten (MapKit JS); Apple verwerkt daarvoor je IP-adres volgens het eigen privacybeleid.</p>
   <h2>De gegevens over toestellen</h2>
-  <p>Posities komen van adsb.lol (Open Database License): signalen die toestellen zelf openbaar uitzenden. We tonen alleen hulpdiensten, Defensie (alleen Nederlandse toestellen), Kustwacht, Marechaussee, het regeringsvliegtuig, de NAVO AWACS en, voor de lol, de jet van Max Verstappen. Vluchten bewaren we 30 dagen.</p>
+  <p>Posities komen van adsb.lol (Open Database License): signalen die toestellen zelf openbaar uitzenden. We tonen alleen hulpdiensten, Defensie (alleen Nederlandse toestellen), Kustwacht, Marechaussee, het regeringsvliegtuig, NAVO-toestellen (AWACS, tanker, C-17, RQ-4D) en, voor de lol, de jet van Max Verstappen. Vluchten bewaren we 30 dagen.</p>
   <h2>Vragen</h2>
   <p>Kijk op de <a href="/support/">hulppagina</a> of via <a href="https://lrvdlinden.app">lrvdlinden.app</a>.</p>
   <p class="muted">Laatst bijgewerkt: november 2026.</p>

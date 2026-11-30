@@ -9,6 +9,8 @@ export const isNederlands = (hex) => { const n = parseInt(String(hex || ""), 16)
 /** ICAO type code → [icon, name]. */
 const TYPES = {
   H47: ["chinook", "Chinook"], H64: ["apache", "Apache"], AS32: ["cougar", "Cougar"], AS3B: ["cougar", "Cougar"],
+  GLF6: ["gulfstream", "Gulfstream G650"], E390: ["c390", "C-390"], C390: ["c390", "C-390"], EC25: ["caracal", "Caracal"], H225: ["caracal", "Caracal"],
+  A332: ["tanker", "A330 MRTT"], A333: ["tanker", "A330 MRTT"],
   Q9: ["reaper", "MQ-9 Reaper"], MQ9: ["reaper", "MQ-9 Reaper"],
   NH90: ["nh90", "NH90"], F35: ["f35", "F-35"], F16: ["f35", "F-16"], C130: ["hercules", "Hercules"], C30J: ["hercules", "Hercules"],
   A400: ["hercules", "A400M"], PC7: ["les", "Pilatus PC-7"], PC21: ["les", "Pilatus PC-21"],
@@ -75,6 +77,13 @@ export function luchtSoort(ac, learned = new Map()) {
   if (["E3TF", "E3CF", "E3A", "E3"].includes(type) || /^4d03c[0-9a-f]$/.test(hex) || reg.startsWith("LX-N")) {
     return { soort: "navo", icoon: "awacs", naam: `NAVO AWACS ${reg}`.trim() };
   }
+  const n = /^[0-9a-f]{6}$/.test(hex) ? parseInt(hex, 16) : -1;
+  // NATO Strategic Airlift Capability: the C-17s of Pápa (Hungarian Mode-S block 470000–477FFF).
+  if (type === "C17" && n >= 0x470000 && n <= 0x477fff) return { soort: "navo", icoon: "c17", naam: `NAVO C-17 (SAC) ${reg}`.trim() };
+  // NATO Alliance Ground Surveillance: RQ-4D Phoenix from Sigonella (not the American Global Hawks, A00000–AFFFFF).
+  if (["Q4", "RQ4", "GLHK"].includes(type) && !(n >= 0xa00000 && n <= 0xafffff)) {
+    return { soort: "navo", icoon: "rq4", naam: `NAVO RQ-4D Phoenix (AGS) ${reg}`.trim() };
+  }
   if (KUSTWACHT[reg]) return { soort: "kustwacht", icoon: KUSTWACHT[reg], naam: `Kustwacht ${reg}` };
   if (reg.startsWith("PH-") && /KUSTWACHT|COAST\s?GUARD/i.test(owner)) {
     return { soort: "kustwacht", icoon: isHeli ? "kustwacht_aw189" : "kustwacht_dash8", naam: `Kustwacht ${reg}` };
@@ -83,11 +92,19 @@ export function luchtSoort(ac, learned = new Map()) {
   // Defence: only Dutch military aircraft; foreign ones flying over are left out.
   // The MQ-9 Reaper (drone, Leeuwarden) counts as defence even without the military flag in the database, as in A-Alerts.
   const fl = String(ac.flight || "").trim().toUpperCase();
-  if ((Number(ac.dbFlags) & 1 || /^NAF\d/.test(fl) || TYPES[type]?.[0] === "reaper") && isNederlands(hex)) {
+  // Dutch F-35s: Mode-S block 480501 and on, registration number = hex − 0x480500 + 1 (F-002 = 480501), as in A-Alerts.
+  if (/^4805[0-9a-f]{2}$/.test(hex)) {
+    const nr = parseInt(hex, 16) - 0x480500;
+    if (nr >= 1 && nr <= 0x5f) return { soort: "defensie", icoon: "f35", naam: `F-35 F-${String(nr + 1).padStart(3, "0")}` };
+  }
+  // The C-390 also counts as defence without the military flag (no civil ones in NL); Gulfstreams, A330s and H225s need it.
+  if ((Number(ac.dbFlags) & 1 || /^NAF\d/.test(fl) || ["reaper", "c390"].includes(TYPES[type]?.[0])) && isNederlands(hex)) {
     // A drawing per known type; a fighter gets the fighter drawing; anything else the general helicopter or aircraft.
     const [icoon, typeNaam] = TYPES[type] || [JAGERS.has(type) ? "f35" : isHeli ? "heli" : "vliegtuig", NAMEN[type] || type];
     // Without a type or registration the callsign is all there is: show that instead of guessing what it is.
     const naam = `${typeNaam} ${reg}`.trim() || String(ac.flight || "").trim() || "Militair toestel";
+    // The A330 MRTT tankers of the NATO Multinational MRTT Fleet are registered in the Netherlands (T-0xx).
+    if (icoon === "tanker") return { soort: "navo", icoon: "tanker", naam: `NAVO MMF-tanker ${reg}`.trim() };
     return { soort: "defensie", icoon, naam };
   }
   return hex && learned.has(hex) ? learned.get(hex) : null;

@@ -36,7 +36,7 @@ enum Soort: String, Codable, CaseIterable, Identifiable, Hashable, Sendable {
         case .kmar: String(localized: "Marechaussee")
         case .regering: String(localized: "Regeringsvliegtuig")
         case .bijzonder: String(localized: "Max Verstappen")
-        case .navo: String(localized: "NAVO AWACS")
+        case .navo: String(localized: "NAVO")
         }
     }
 
@@ -75,6 +75,9 @@ struct LuchtSoort: Identifiable, Hashable {
         .init(id: "hercules", titel: String(localized: "Transportvliegtuig"), afbeelding: "lucht_hercules", soort: .defensie),
         .init(id: "les", titel: String(localized: "Lesvliegtuig"), afbeelding: "lucht_les", soort: .defensie),
         .init(id: "reaper", titel: String(localized: "MQ-9 Reaper (drone)"), afbeelding: "lucht_reaper", soort: .defensie),
+        .init(id: "caracal", titel: "H225M Caracal", afbeelding: "lucht_caracal", soort: .defensie),
+        .init(id: "c390", titel: "Embraer C-390", afbeelding: "lucht_c390", soort: .defensie),
+        .init(id: "gulfstream", titel: "Gulfstream G650", afbeelding: "lucht_gulfstream", soort: .defensie),
         .init(id: "vliegtuig", titel: String(localized: "Overig vliegtuig (Defensie)"), afbeelding: "lucht_vliegtuig", soort: .defensie),
         .init(id: "kustwacht_dash8", titel: String(localized: "Kustwacht vliegtuig"), afbeelding: "lucht_kustwacht_dash8", soort: .kustwacht),
         .init(id: "kustwacht_aw189", titel: String(localized: "Kustwacht helikopter"), afbeelding: "lucht_kustwacht_aw189", soort: .kustwacht),
@@ -82,6 +85,9 @@ struct LuchtSoort: Identifiable, Hashable {
         .init(id: "phgov", titel: String(localized: "Regeringsvliegtuig PH-GOV"), afbeelding: "lucht_phgov", soort: .regering),
         .init(id: "verstappen", titel: String(localized: "Max Verstappen (PH-UTL)"), afbeelding: "lucht_verstappen", soort: .bijzonder),
         .init(id: "awacs", titel: String(localized: "NAVO AWACS (E-3A)"), afbeelding: "lucht_awacs", soort: .navo),
+        .init(id: "tanker", titel: String(localized: "NAVO MMF-tanker (A330 MRTT)"), afbeelding: "lucht_tanker", soort: .navo),
+        .init(id: "c17", titel: String(localized: "NAVO C-17 (SAC)"), afbeelding: "lucht_c17", soort: .navo),
+        .init(id: "rq4", titel: String(localized: "NAVO RQ-4D Phoenix (AGS)"), afbeelding: "lucht_rq4", soort: .navo),
     ]
 }
 

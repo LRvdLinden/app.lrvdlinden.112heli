@@ -586,3 +586,15 @@ test("MQ-9 Reaper: uit A-Alerts en via de reserve als Defensie herkend, ook zond
   const b = classify({ hex: "480c01", t: "Q9", flight: "NAF61", lat: 53.2, lon: 5.8, seen_pos: 2 });
   assert.equal(b.soort, "defensie"); assert.equal(b.icoon, "reaper"); assert.equal(b.naam, "MQ-9 Reaper");
 });
+
+test("Nieuwe toestellen via de reserve: C-17 (SAC), RQ-4D, MMF-tanker, C-390, F-35 uit de 4805-reeks", () => {
+  const c = (ac) => { const r = classify({ lat: 52.3, lon: 5.5, seen_pos: 2, ...ac }); return r && `${r.soort}:${r.icoon}:${r.naam}`; };
+  assert.equal(c({ hex: "471ef1", t: "C17", r: "08" }), "navo:c17:NAVO C-17 (SAC) 08");
+  assert.equal(c({ hex: "4d2401", t: "Q4" }), "navo:rq4:NAVO RQ-4D Phoenix (AGS)");
+  assert.equal(c({ hex: "ae1234", t: "Q4" }), null);
+  assert.equal(c({ hex: "480b01", t: "A332", r: "T-056", dbFlags: 1 }), "navo:tanker:NAVO MMF-tanker T-056");
+  assert.equal(c({ hex: "480c11", t: "C390", r: "G-01" }), "defensie:c390:C-390 G-01");
+  assert.equal(c({ hex: "48050b" }), "defensie:f35:F-35 F-012");
+  assert.equal(c({ hex: "480c22", t: "GLF6", r: "V-11" }), null); // a Gulfstream needs the military flag
+  assert.equal(c({ hex: "480c22", t: "GLF6", r: "V-11", dbFlags: 1 }), "defensie:gulfstream:Gulfstream G650 V-11");
+});
