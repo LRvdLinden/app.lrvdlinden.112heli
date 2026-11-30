@@ -1,6 +1,9 @@
 import SwiftUI
 
 struct SettingsView: View {
+    /// The "write a review" page of 112Heli in the App Store.
+    static let reviewURL = URL(string: "https://apps.apple.com/nl/app/id6834746641?action=write-review")!
+
     @EnvironmentObject private var push: PushManager
     @EnvironmentObject private var location: LocationManager
     @AppStorage("appearance") private var appearance: AppearanceSetting = .system
@@ -83,6 +86,7 @@ struct SettingsView: View {
                 if let url = Self.link("HeliSupportURL") {
                     Link(destination: url) { Label("Support en contact", systemImage: "questionmark.circle") }
                 }
+                Link(destination: Self.reviewURL) { Label("Schrijf een review in de App Store", systemImage: "star.bubble") }
                 Button { showWhatsNew = true } label: { Label("Wat is nieuw", systemImage: "sparkles") }
                 Button { onboardingDone = false } label: { Label("Toon het welkomstscherm", systemImage: "hand.wave") }
             } footer: {
@@ -181,6 +185,7 @@ struct WhatsNewView: View {
             Section("Versie 1.0.1") {
                 Label("De NAVO AWACS (E-3A uit Geilenkirchen) op de kaart, waar ter wereld hij ook vliegt", systemImage: "dot.radiowaves.left.and.right")
                 Label("De MQ-9 Reaper van Defensie, met een eigen tekening", systemImage: "airplane")
+                Label("Schrijf een review: rechtstreeks vanuit de instellingen naar de App Store", systemImage: "star.bubble")
                 Label("Nederlandse Defensie, het regeringsvliegtuig en Max Verstappen overal ter wereld", systemImage: "globe.europe.africa")
             }
             Section("Versie 1.0.0") {
