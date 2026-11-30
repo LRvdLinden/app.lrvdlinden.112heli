@@ -1,5 +1,5 @@
 // Home: live radar, ticker, counters, animated routes.
-import { initChrome, fetchLive, soort, drawing, esc, countUp, placeText, alt, TYPES, reveal } from "./core.js";
+import { initChrome, fetchLive, soort, drawing, esc, countUp, placeText, alt, TYPES, reveal } from "./core.js?v=10";
 
 initChrome();
 

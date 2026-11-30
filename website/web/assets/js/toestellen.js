@@ -1,5 +1,5 @@
 // Toestellen: live status per toestel en alle soorten met uitleg.
-import { initChrome, fetchLive, soort, drawing, esc, placeText, alt, age, ageOf, isOld, STATUS, statusOf, TYPES, reveal, filter } from "./core.js";
+import { initChrome, fetchLive, soort, drawing, esc, placeText, alt, age, ageOf, isOld, STATUS, statusOf, TYPES, reveal, filter } from "./core.js?v=10";
 
 initChrome();
 

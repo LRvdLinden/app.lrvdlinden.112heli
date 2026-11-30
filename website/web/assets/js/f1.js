@@ -1,6 +1,6 @@
 // F1 for the page of Max Verstappen: the season calendar (with circuit positions) from /v1/f1 (Jolpica-F1),
 // and "landed at a circuit" when a flight starts or ends near a circuit in its race week.
-import { API } from "./core.js";
+import { API } from "./core.js?v=10";
 
 export const MAX_HEX = "4867e6";
 export const isMax = (hex) => hex === MAX_HEX;

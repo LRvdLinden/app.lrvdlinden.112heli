@@ -10,7 +10,7 @@ import re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, "web")
 SITE = "https://112heli.lrvdlinden.app"
-V = "9"  # cache-buster for css/js
+V = "10"  # cache-buster for css/js
 
 
 OG = {  # page -> og image (NL), alt text
@@ -257,7 +257,7 @@ home = f"""<main>
   <div class="wrap">
     <div class="center">
       <span class="eyebrow reveal">Alles wat vliegt</span>
-      <h2 class="reveal">Zeventien soorten, elk met een eigen tekening</h2>
+      <h2 class="reveal">Negentien soorten, elk met een eigen tekening</h2>
       <p class="lead reveal">Van Lifeliner tot Chinook en van Kustwacht tot het regeringsvliegtuig en de NAVO AWACS. Bij Defensie alleen Nederlandse toestellen, die je net als PH-GOV en Max overal ter wereld ziet.</p>
     </div>
     <div class="gallery" id="gallery"></div>
@@ -443,3 +443,21 @@ open(os.path.join(WEB, ".htaccess"), "w").write("""ErrorDocument 404 /404.html
 </IfModule>
 """)
 print("site built in", WEB)
+
+
+def version_imports():
+    """Adds ?v=V to the imports between our own modules (from "./core.js"), like the script tags in the pages."""
+    folder = os.path.join(WEB, "assets", "js")
+    for name in os.listdir(folder):
+        if not name.endswith(".js"):
+            continue
+        path = os.path.join(folder, name)
+        with open(path, encoding="utf-8") as f:
+            src = f.read()
+        new = re.sub(r'(from\s+"\./[\w-]+\.js)(\?v=\d+)?"', lambda m: f'{m.group(1)}?v={V}"', src)
+        if new != src:
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(new)
+
+
+version_imports()

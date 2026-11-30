@@ -1,8 +1,8 @@
 // Eén toestel: status en cijfers, tabbladen Live / Laatste vlucht / Logboek, per vlucht de route op Apple Kaarten,
 // vluchtdetails, een vluchtprofiel (hoogte en snelheid) en delen. Voor Max Verstappen ook de F1-circuits en de GP.
 import { initChrome, fetchLive, fetchTrack, fetchFlights, soort, drawing, esc, placeText, alt, speed, heading, age, ageOf, isOld,
-  STATUS, statusOf, dateTime, time, loadMapKit, NL_REGION, markerElement, API } from "./core.js";
-import { laadF1, kalender, circuitBij, isMax } from "./f1.js";
+  STATUS, statusOf, dateTime, time, loadMapKit, NL_REGION, markerElement, API } from "./core.js?v=10";
+import { laadF1, kalender, circuitBij, isMax } from "./f1.js?v=10";
 
 initChrome();
 const params = new URLSearchParams(location.search);
