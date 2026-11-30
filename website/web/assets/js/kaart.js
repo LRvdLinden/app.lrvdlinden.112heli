@@ -1,6 +1,6 @@
 // Live kaart met Apple Kaarten: alle toestellen, filter per soort, route van het gekozen toestel.
 import { initChrome, fetchLive, fetchTrack, soort, SOORT, drawing, esc, placeText, alt, speed, heading, age, ageOf, isOld, STATUS, statusOf, filter,
-  loadMapKit, NL_REGION, markerElement } from "./core.js?v=10";
+  loadMapKit, NL_REGION, markerElement } from "./core.js?v=11";
 
 initChrome();
 

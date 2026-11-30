@@ -24,7 +24,7 @@ export const SOORT = {
   kmar: { naam: "Koninklijke Marechaussee", kort: "Marechaussee", kleur: "#7d9148" },
   regering: { naam: "Regering", kort: "Regering", kleur: "#7d9148" },
   bijzonder: { naam: "Privéjet", kort: "Max Verstappen", kleur: "#ff6600" },
-  navo: { naam: "NAVO", kort: "NAVO AWACS", kleur: "#1e3a6e" },
+  navo: { naam: "NAVO", kort: "NAVO", kleur: "#1e3a6e" },
 };
 export const soort = (a) => SOORT[a?.soort] || SOORT.defensie;
 
@@ -58,6 +58,12 @@ export const TYPES = [
     tekst: "Hierin leren nieuwe vliegers van de luchtmacht vliegen." },
   { id: "reaper", titel: "MQ-9 Reaper", sub: "Onbemand · Leeuwarden", img: "lucht_reaper", soort: "defensie",
     tekst: "De onbemande verkenner van de luchtmacht, bestuurd vanaf de grond. Lange vleugels, een propeller achterop en een camerabol onder de neus." },
+  { id: "caracal", titel: "Caracal", sub: "Transporthelikopter · H225M", img: "lucht_caracal", soort: "defensie",
+    tekst: "De nieuwe helikopter van de speciale eenheden, grijs met een tankslurf voor bijtanken in de lucht." },
+  { id: "c390", titel: "C-390", sub: "Transportvliegtuig · Embraer", img: "lucht_c390", soort: "defensie",
+    tekst: "De opvolger van de Hercules: een snel transportvliegtuig met straalmotoren voor vracht, militairen en hulpgoederen." },
+  { id: "gulfstream", titel: "Gulfstream G650", sub: "Regeringsjet · Defensie", img: "lucht_gulfstream", soort: "defensie",
+    tekst: "Het kleinere regeringsvliegtuig voor ministers en het Koninklijk Huis, gevlogen door de luchtmacht." },
   { id: "vliegtuig", titel: "Overig vliegtuig", sub: "Defensie", img: "lucht_vliegtuig", soort: "defensie",
     tekst: "Andere Nederlandse militaire vliegtuigen." },
   { id: "kmar", titel: "Koninklijke Marechaussee", sub: "Patrouillevliegtuig", img: "lucht_kmar", soort: "kmar",
@@ -68,6 +74,12 @@ export const TYPES = [
     tekst: "Voor de lol: de privéjet van de wereldkampioen. Waar ter wereld hij ook vliegt, je ziet hem." },
   { id: "awacs", titel: "NAVO AWACS", sub: "E-3A · Geilenkirchen", img: "lucht_awacs", soort: "navo",
     tekst: "Het radarvliegtuig van de NAVO met de grote schotel op de rug. Vliegt vanuit Geilenkirchen, vlak over de grens bij Limburg, en is overal ter wereld te volgen." },
+  { id: "tanker", titel: "NAVO-tanker", sub: "A330 MRTT · MMF", img: "lucht_tanker", soort: "navo",
+    tekst: "Tank- en transportvliegtuig van de Multinational MRTT Fleet, waar Nederland aan meedoet. Thuisbasis Eindhoven, registraties T-0xx." },
+  { id: "c17", titel: "NAVO C-17", sub: "Strategic Airlift Capability", img: "lucht_c17", soort: "navo",
+    tekst: "Een van de drie grote transportvliegtuigen die Nederland met andere landen deelt, gestationeerd in Pápa (Hongarije)." },
+  { id: "rq4", titel: "RQ-4D Phoenix", sub: "NAVO AGS · onbemand", img: "lucht_rq4", soort: "navo",
+    tekst: "De onbemande verkenner van NAVO Alliance Ground Surveillance, vanuit Sigonella. Vliegt heel hoog en heel lang." },
 ];
 
 const AW139 = new Set(["zulu24", "zulu25", "zulu26"]);
