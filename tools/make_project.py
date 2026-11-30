@@ -56,7 +56,7 @@ proj_release = dict(common_proj, DEBUG_INFORMATION_FORMAT="dwarf-with-dsym", ENA
 identity = {
     "CODE_SIGN_STYLE": "Automatic",
     "DEVELOPMENT_TEAM": TEAM,
-    "MARKETING_VERSION": "1.0.1",
+    "MARKETING_VERSION": "1.0.2",
     "CURRENT_PROJECT_VERSION": "18",
     "GENERATE_INFOPLIST_FILE": "YES",
     "INFOPLIST_KEY_ITSAppUsesNonExemptEncryption": "NO",
