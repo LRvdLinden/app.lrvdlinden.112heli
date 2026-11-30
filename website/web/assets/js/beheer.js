@@ -3,7 +3,7 @@
 import { API, initChrome } from "./core.js";
 
 const KEY = "112heli.beheer";
-const SOORTEN = { trauma: "Lifeliner", politie: "Politie", kustwacht: "Kustwacht", defensie: "Defensie", kmar: "Marechaussee", regering: "Regering", bijzonder: "Bijzonder" };
+const SOORTEN = { trauma: "Lifeliner", politie: "Politie", kustwacht: "Kustwacht", defensie: "Defensie", kmar: "Marechaussee", regering: "Regering", navo: "NAVO", bijzonder: "Bijzonder" };
 const PLATFORM = { ios: "iPhone", ipados: "iPad", macos: "Mac", tvos: "Apple TV" };
 const root = document.getElementById("beheer");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

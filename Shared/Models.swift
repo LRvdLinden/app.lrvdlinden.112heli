@@ -4,7 +4,7 @@ import CoreLocation
 
 /// Groups of aircraft – the same "soort" values as A-Alerts uses.
 enum Soort: String, Codable, CaseIterable, Identifiable, Hashable, Sendable {
-    case trauma, politie, kustwacht, defensie, kmar, regering, bijzonder
+    case trauma, politie, kustwacht, defensie, kmar, regering, bijzonder, navo
 
     var id: String { rawValue }
 
@@ -22,6 +22,7 @@ enum Soort: String, Codable, CaseIterable, Identifiable, Hashable, Sendable {
         case .kmar: String(localized: "Koninklijke Marechaussee")
         case .regering: String(localized: "Regering")
         case .bijzonder: String(localized: "Privéjet")
+        case .navo: String(localized: "NAVO")
         }
     }
 
@@ -35,6 +36,7 @@ enum Soort: String, Codable, CaseIterable, Identifiable, Hashable, Sendable {
         case .kmar: String(localized: "Marechaussee")
         case .regering: String(localized: "Regeringsvliegtuig")
         case .bijzonder: String(localized: "Max Verstappen")
+        case .navo: String(localized: "NAVO AWACS")
         }
     }
 
@@ -46,6 +48,7 @@ enum Soort: String, Codable, CaseIterable, Identifiable, Hashable, Sendable {
         case .kustwacht: Color(hex: 0x0891B2)
         case .defensie, .kmar, .regering: Color(light: 0x586A33, dark: 0x7D9148)
         case .bijzonder: Color(hex: 0xFF6600)
+        case .navo: Color(light: 0x1E3A6E, dark: 0x5B7FC4)
         }
     }
 
@@ -77,6 +80,7 @@ struct LuchtSoort: Identifiable, Hashable {
         .init(id: "kmar", titel: String(localized: "Koninklijke Marechaussee"), afbeelding: "lucht_kmar", soort: .kmar),
         .init(id: "phgov", titel: String(localized: "Regeringsvliegtuig PH-GOV"), afbeelding: "lucht_phgov", soort: .regering),
         .init(id: "verstappen", titel: String(localized: "Max Verstappen (PH-UTL)"), afbeelding: "lucht_verstappen", soort: .bijzonder),
+        .init(id: "awacs", titel: String(localized: "NAVO AWACS (E-3A)"), afbeelding: "lucht_awacs", soort: .navo),
     ]
 }
 

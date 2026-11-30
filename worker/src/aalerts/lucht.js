@@ -70,6 +70,10 @@ export function luchtSoort(ac, learned = new Map()) {
   const isHeli = HELI.has(type) || ac.category === "A7";
 
   if (reg === "PH-GOV") return { soort: "regering", icoon: "phgov", naam: "Regeringsvliegtuig PH-GOV" };
+  // NATO AWACS (E-3A, Geilenkirchen, registered in Luxembourg LX-N…, Mode-S 4D03C0–4D03CF), as in A-Alerts.
+  if (["E3TF", "E3CF", "E3A", "E3"].includes(type) || /^4d03c[0-9a-f]$/.test(hex) || reg.startsWith("LX-N")) {
+    return { soort: "navo", icoon: "awacs", naam: `NAVO AWACS ${reg}`.trim() };
+  }
   if (KUSTWACHT[reg]) return { soort: "kustwacht", icoon: KUSTWACHT[reg], naam: `Kustwacht ${reg}` };
   if (reg.startsWith("PH-") && /KUSTWACHT|COAST\s?GUARD/i.test(owner)) {
     return { soort: "kustwacht", icoon: isHeli ? "kustwacht_aw189" : "kustwacht_dash8", naam: `Kustwacht ${reg}` };

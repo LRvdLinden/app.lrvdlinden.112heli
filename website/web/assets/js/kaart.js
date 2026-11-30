@@ -12,7 +12,9 @@ const params = new URLSearchParams(location.search);
 
 let aircraft = [], incidents = [], weer = null;
 let selected = params.get("hex");
-const shown = new Set(JSON.parse(localStorage.getItem?.("heli.lagen") || "null") || ["trauma", "politie", "kustwacht", "kmar", "regering", "bijzonder", "defensie"]);
+const shown = new Set(JSON.parse(localStorage.getItem?.("heli.lagen") || "null") || ["trauma", "politie", "kustwacht", "kmar", "regering", "bijzonder", "defensie", "navo"]);
+// The NATO AWACS layer is new: switch it on once for visitors who saved their layers before it existed.
+try { if (!localStorage.getItem("heli.lagen.navo")) { shown.add("navo"); localStorage.setItem("heli.lagen.navo", "1"); } } catch {}
 
 chipsEl.innerHTML = filter.chips() +
   Object.entries(SOORT).map(([k, s]) =>

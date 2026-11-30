@@ -24,6 +24,7 @@ export const SOORT = {
   kmar: { naam: "Koninklijke Marechaussee", kort: "Marechaussee", kleur: "#7d9148" },
   regering: { naam: "Regering", kort: "Regering", kleur: "#7d9148" },
   bijzonder: { naam: "Privéjet", kort: "Max Verstappen", kleur: "#ff6600" },
+  navo: { naam: "NAVO", kort: "NAVO AWACS", kleur: "#1e3a6e" },
 };
 export const soort = (a) => SOORT[a?.soort] || SOORT.defensie;
 
@@ -63,6 +64,8 @@ export const TYPES = [
     tekst: "Het vliegtuig van de Nederlandse regering en het Koninklijk Huis." },
   { id: "verstappen", titel: "Max Verstappen", sub: "PH-UTL · Falcon 8X", img: "lucht_verstappen", soort: "bijzonder",
     tekst: "Voor de lol: de privéjet van de wereldkampioen. Vliegt hij boven Nederland, dan zie je hem." },
+  { id: "awacs", titel: "NAVO AWACS", sub: "E-3A · Geilenkirchen", img: "lucht_awacs", soort: "navo",
+    tekst: "Het radarvliegtuig van de NAVO met de grote schotel op de rug. Vliegt vanuit Geilenkirchen, vlak over de grens bij Limburg, en is overal ter wereld te volgen." },
 ];
 
 const AW139 = new Set(["zulu24", "zulu25", "zulu26"]);
