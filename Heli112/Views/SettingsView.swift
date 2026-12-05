@@ -184,6 +184,7 @@ struct WhatsNewView: View {
         List {
             Section("Versie 1.0.2") {
                 Label("Defensie, NAVO, PH-GOV en Max staan nu standaard aan op de kaart (te kiezen bij Kaartlagen)", systemImage: "square.3.layers.3d")
+                Label("Nieuwe tekeningen van de Lifeliner, de politie-EC135 en de politie-AW139", systemImage: "paintbrush")
             }
             Section("Versie 1.0.1") {
                 Label("De NAVO AWACS (E-3A uit Geilenkirchen) op de kaart, waar ter wereld hij ook vliegt", systemImage: "dot.radiowaves.left.and.right")
