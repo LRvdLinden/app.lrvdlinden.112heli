@@ -2,7 +2,7 @@
 
 ## Instagram / Facebook (1080×1080 en 1080×1350)
 Waar vliegt de Lifeliner nu? En waarom hangt de politiehelikopter boven je wijk? 🚁
-Met 112Heli zie je live alles wat voor de hulpdiensten vliegt: Lifeliner, Zulu, Kustwacht en Defensie. Krijg een melding bij opstijgen, zie waar een helikopter landt en volg je eigen zones. Download 112Heli gratis in de App Store of kijk mee op 112heli.lrvdlinden.app.
+Met 112Heli zie je live alles wat voor de hulpdiensten vliegt: Lifeliner, Zulu, Kustwacht en Defensie. Krijg een melding bij opstijgen, zie waar een helikopter landt en volg je eigen zones. Download 112Heli in de App Store of kijk mee op 112heli.lrvdlinden.app.
 
 #112Heli #Lifeliner #Politiehelikopter #Kustwacht #Hulpdiensten #Luchtvaart
 
@@ -11,7 +11,7 @@ Kort: Alles wat vliegt voor de hulpdiensten, live. Link: 112heli.lrvdlinden.app
 (Link-sticker: https://112heli.lrvdlinden.app)
 
 ## LinkedIn (1200×627)
-Bij een groot incident hangen er vaak helikopters in de lucht, maar waar en waarom is lastig te volgen. Daarom bouwde ik 112Heli: een gratis app en website die live laat zien waar de Lifeliners, de politiehelikopter, de Kustwacht en Defensie vliegen. Met meldingen bij opstijgen, de landingsplek en een signaal als er meerdere helikopters op één plek zijn. 112Heli staat gratis in de App Store voor iPhone, iPad, Mac en Apple TV; de live kaart staat op https://112heli.lrvdlinden.app
+Bij een groot incident hangen er vaak helikopters in de lucht, maar waar en waarom is lastig te volgen. Daarom bouwde ik 112Heli: een app en website die live laat zien waar de Lifeliners, de politiehelikopter, de Kustwacht en Defensie vliegen. Met meldingen bij opstijgen, de landingsplek en een signaal als er meerdere helikopters op één plek zijn. 112Heli staat in de App Store voor iPhone, iPad, Mac en Apple TV; de live kaart staat op https://112heli.lrvdlinden.app
 
 ## Alt-teksten
 - instagram-1080x1080.png: Banner van 112Heli met een gele Lifeliner en een blauw-witte politiehelikopter op een radar, met de tekst "Alles wat vliegt voor de hulpdiensten. Live." en "Download in de App Store".
@@ -35,7 +35,7 @@ Hoor je een helikopter? 🚁 Met 112Heli zie je meteen welke het is en waar hij 
 
 Live op de kaart: de Lifeliner, de politiehelikopter, de Kustwacht en Defensie. Krijg een melding als er een opstijgt, ook boven je eigen wijk. En de jet van Max Verstappen staat er gewoon tussen.
 
-Download 112Heli gratis in de App Store voor iPhone, iPad, Mac en Apple TV, of kijk mee op 112heli.lrvdlinden.app. Link in bio!
+Download 112Heli in de App Store voor iPhone, iPad, Mac en Apple TV, of kijk mee op 112heli.lrvdlinden.app. Link in bio!
 
 #112Heli #Lifeliner #Politiehelikopter #Kustwacht #Hulpdiensten #Helikopter
 

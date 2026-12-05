@@ -36,7 +36,7 @@ OG = {  # page -> og image (NL), alt text
     "toestellen": ("toestellen", "Alle toestellen van 112Heli op een rij"),
 }
 LASTMOD = "2026-11-14"  # change only when page content really changes
-SITEMAP = ["/", "/kaart/", "/toestellen/", "/support/", "/privacy/"]
+SITEMAP = ["/", "/toestellen/", "/support/", "/privacy/"]
 ORG = {"@type": "Organization", "@id": "https://lrvdlinden.app/#org", "name": "LRvdLinden", "url": "https://lrvdlinden.app",
        "sameAs": ["https://github.com/LRvdLinden"]}
 
@@ -99,7 +99,6 @@ def nav(active):
   <div class="wrap">
     <a class="brand" href="/"><img src="/assets/img/app-icon.png" alt="" width="34" height="34">112Heli</a>
     <nav class="nav-links" aria-label="Hoofdmenu">
-      {link("/kaart/", "Live kaart", "kaart", "keep")}
       {link("/toestellen/", "Toestellen", "toestellen")}
       {link("/support/", "Hulp", "support")}
       <a class="nav-cta" href="/#download" data-appstore><span>Download</span></a>
@@ -120,7 +119,7 @@ FOOTER = f"""<footer>
         <a class="brand" href="/"><img src="/assets/img/app-icon.png" alt="" width="34" height="34">112Heli</a>
         <p class="muted" style="margin-top:12px;max-width:30em">Alles wat vliegt voor de hulpdiensten, live: Lifeliners, politiehelikopters, Kustwacht, Defensie, Marechaussee en PH-GOV.</p>
         <nav aria-label="Voettekst">
-          <a href="/kaart/">Live kaart</a><a href="/toestellen/">Toestellen</a><a href="/support/">Hulp</a><a href="/privacy/">Privacy</a>
+          <a href="/toestellen/">Toestellen</a><a href="/support/">Hulp</a><a href="/privacy/">Privacy</a>
         </nav>
       </div>
       <div>
@@ -212,7 +211,6 @@ home = f"""<main>
       <h1 class="reveal" style="--d:.08s;margin-top:18px">Alles wat vliegt voor de <span class="glow">hulpdiensten</span>. Live.</h1>
       <p class="lead reveal" style="--d:.16s">Lifeliners, politiehelikopters, Kustwacht, Defensie en meer op één kaart. Zie wie er opstijgt, waar ze landen en wat er boven jouw wijk vliegt.</p>
       <div class="hero-actions reveal" style="--d:.24s">
-        <a class="btn btn-primary" href="/kaart/">Open de live kaart</a>
         <a class="appstore-badge" href="https://apps.apple.com/nl/app/112heli/id6834746641?itscg=30200&itsct=apps_box_badge&mttnsubad=6834746641" style="display: inline-block;">
     <img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/white/nl-nl?releaseDate=1795824000" alt="Download on the App Store" style="width: 246px; height: 82px; vertical-align: middle; object-fit: contain;" />
     </a>
@@ -264,7 +262,6 @@ home = f"""<main>
       <span class="eyebrow reveal">Volg elke vlucht</span>
       <h2 class="reveal">Van basis tot landingsplek</h2>
       <p class="lead reveal">Elk toestel laat een spoor achter. Zo zie je waar een Lifeliner vandaan komt, waar hij naartoe gaat en waar hij landt: bij een ziekenhuis, op locatie of terug op de basis.</p>
-      <a class="btn btn-primary reveal" href="/kaart/">Bekijk de live kaart</a>
     </div>
     <div class="routemap reveal" style="--d:.1s">{ROUTES}</div>
   </div>
@@ -297,7 +294,7 @@ home = f"""<main>
   <div class="wrap">
     <img class="appicon reveal" src="/assets/img/app-icon.png" alt="112Heli app-icoon" width="128" height="128">
     <h2 class="reveal">112Heli in je broekzak</h2>
-    <p class="lead reveal" style="margin:0 auto 26px">Gratis. Met pushmeldingen, widgets, Live Activities en een meldkamerscherm op je Apple TV.</p>
+    <p class="lead reveal" style="margin:0 auto 26px">Met pushmeldingen, widgets, Live Activities en een meldkamerscherm op je Apple TV.</p>
     <a class="appstore-badge reveal" href="https://apps.apple.com/nl/app/112heli/id6834746641?itscg=30200&itsct=apps_box_badge&mttnsubad=6834746641" style="display: inline-block;">
     <img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/white/nl-nl?releaseDate=1795824000" alt="Download on the App Store" style="width: 246px; height: 82px; vertical-align: middle; object-fit: contain;" />
     </a>
@@ -307,15 +304,14 @@ home = f"""<main>
 </main>
 """
 
-HOME_DESC = "Zie live waar de Lifeliner, de politiehelikopter (Zulu), de Kustwacht en Defensie vliegen. Gratis app met melding bij opstijgen en landingsplek."
+HOME_DESC = "Zie live waar de Lifeliner, de politiehelikopter (Zulu), de Kustwacht en Defensie vliegen. In de app een melding bij opstijgen en de landingsplek."
 page("/", "Lifeliner en politiehelikopter live op de kaart | 112Heli", HOME_DESC,
      "home", home, "home.js", extra_head=ld(
         {"@type": "WebSite", "@id": SITE + "/#website", "name": "112Heli", "url": SITE + "/", "inLanguage": "nl", "publisher": {"@id": ORG["@id"]}},
         ORG,
         {"@type": "MobileApplication", "name": "112Heli", "operatingSystem": "iOS 17, iPadOS 17, macOS 14, tvOS 17",
          "applicationCategory": "NavigationApplication", "inLanguage": "nl", "description": HOME_DESC, "url": SITE + "/",
-         "image": SITE + "/assets/img/app-icon.png", "author": {"@id": ORG["@id"]}, "downloadUrl": "https://apps.apple.com/nl/app/112heli/id6834746641",
-         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}))
+         "image": SITE + "/assets/img/app-icon.png", "author": {"@id": ORG["@id"]}, "downloadUrl": "https://apps.apple.com/nl/app/112heli/id6834746641"}))
 
 # ------------------------------------------------------------------ live map (no footer: full screen)
 kaart = """<main class="mapapp">
@@ -409,11 +405,11 @@ page("/support/", "Hulp en veelgestelde vragen | 112Heli",
 notfound = """<main class="page"><div class="wrap center">
   <img class="appicon" src="/assets/img/app-icon.png" alt="" width="128" height="128">
   <h1>Deze pagina is uit beeld</h1>
-  <p class="lead">Net als een helikopter die laag vliegt. Probeer de live kaart.</p>
-  <a class="btn btn-primary" href="/kaart/">Naar de live kaart</a>
+  <p class="lead">Net als een helikopter die laag vliegt. Ga terug naar de homepage.</p>
+  <a class="btn btn-primary" href="/">Naar de homepage</a>
 </div></main>
 """
-page("/404.html", "Niet gevonden | 112Heli", "Deze pagina bestaat niet. Bekijk de live kaart met alle hulpdiensthelikopters.", "", notfound, robots="noindex")
+page("/404.html", "Niet gevonden | 112Heli", "Deze pagina bestaat niet. Ga terug naar de homepage van 112Heli.", "", notfound, robots="noindex")
 
 # ------------------------------------------------------------------ beheer (same features as LRbeheer → 112Heli)
 beheer_page = """<main class="page beheer"><div class="wrap">

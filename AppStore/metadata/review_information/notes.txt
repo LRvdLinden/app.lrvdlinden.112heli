@@ -25,7 +25,7 @@ ACCOUNT
 No login required.
 
 IN-APP PURCHASES
-The app is free and contains no in-app purchases, subscriptions or ads.
+The app is a paid app and contains no in-app purchases, subscriptions or ads.
 
 OTHER
 - Push notifications are sent by our own server (Cloudflare Worker) via APNs; Live Activities are updated by push.
