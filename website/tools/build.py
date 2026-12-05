@@ -10,7 +10,7 @@ import re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, "web")
 SITE = "https://112heli.lrvdlinden.app"
-V = "11"  # cache-buster for css/js
+V = "12"  # cache-buster for css/js
 
 
 def soorten_woord():
