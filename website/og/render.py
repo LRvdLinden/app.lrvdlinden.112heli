@@ -3,7 +3,7 @@ import json, os, urllib.parse, subprocess
 from playwright.sync_api import sync_playwright
 D = os.path.dirname(os.path.abspath(__file__)); OUT = os.environ.get("OUT") or os.path.join(D, "..", "web", "og"); os.makedirs(OUT, exist_ok=True)
 PAGES = {
- "home": ("Alles wat vliegt voor de <b>hulpdiensten</b>. Live.", "Lifeliners, politiehelikopters, Kustwacht en Defensie op de kaart.", "112|Live kaart|Gratis app",
+ "home": ("Alles wat vliegt voor de <b>hulpdiensten</b>. Live.", "Lifeliners, politiehelikopters, Kustwacht en Defensie op de kaart.", "112|Live|In de App Store",
           [["heli_lifeliner_ec135",700,110,420,0],["heli_politie_ec135",740,330,380,1]]),
  "kaart": ("Live <b>kaart</b> met alle hulpdiensthelikopters", "Zie waar de Lifeliner, de Zulu en de Kustwacht nu vliegen.", "Live|Apple Kaarten",
           [["heli_politie_ec135",760,140,370,0],["lucht_kustwacht_aw189",740,360,380,1]]),

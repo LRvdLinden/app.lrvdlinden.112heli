@@ -11,7 +11,7 @@
 | Primaire taal | Dutch (nl-NL) |
 | Talen van de app | Alleen Nederlands |
 | Platforms | iPhone, iPad, Mac (macOS 14+, eigen Mac-app), Apple TV (tvOS 17+) |
-| Prijs | Gratis (geen in-app-aankopen) |
+| Prijs | Betaald (prijs zoals ingesteld in App Store Connect; geen in-app-aankopen) |
 | Primaire categorie | News – actuele inzet van hulpdiensten, zelfde categorie als `LSApplicationCategoryType` in het project |
 | Secundaire categorie | Utilities – kaart, meldingen en zones als hulpmiddel |
 | Content Rights | Ja, de app toont gegevens van derden: posities van adsb.lol (Open Database License), ziekenhuizen en bases van OpenStreetMap (ODbL), plaatsnamen van PDOK (open data), KNMI-waarschuwingen (open data), weer van Apple WeatherKit (met bronvermelding). Allemaal openbaar en met naamsvermelding in de app. |

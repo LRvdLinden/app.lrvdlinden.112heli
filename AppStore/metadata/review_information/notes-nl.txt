@@ -25,7 +25,7 @@ ACCOUNT
 Geen inlog nodig.
 
 AANKOPEN
-Gratis, geen in-app-aankopen, abonnementen of advertenties.
+Betaalde app, zonder in-app-aankopen, abonnementen of advertenties.
 
 OVERIG
 - Pushmeldingen komen van onze eigen server (Cloudflare Worker) via APNs; Live Activities worden per push bijgewerkt.
