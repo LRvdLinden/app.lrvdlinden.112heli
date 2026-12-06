@@ -50,6 +50,8 @@ CREATE TABLE IF NOT EXISTS positions (
 );
 CREATE INDEX IF NOT EXISTS positions_hex_ts ON positions (hex, ts);
 CREATE INDEX IF NOT EXISTS positions_flight ON positions (flight_id);
+-- Cleanup deletes by age alone (DELETE … WHERE ts < ?): without this index every cleanup read the whole table.
+CREATE INDEX IF NOT EXISTS positions_ts ON positions (ts);
 
 CREATE TABLE IF NOT EXISTS flights (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -175,3 +177,8 @@ CREATE TABLE IF NOT EXISTS kijkers (
   PRIMARY KEY (site, id)
 );
 CREATE INDEX IF NOT EXISTS kijkers_at ON kijkers (site, at);
+
+-- Indexes for the per-minute ingest queries, so they read only the rows they need instead of whole tables.
+CREATE INDEX IF NOT EXISTS state_seen ON state (seen_at);
+CREATE INDEX IF NOT EXISTS state_airborne ON state (seen_at) WHERE airborne = 1;
+CREATE INDEX IF NOT EXISTS aircraft_learn ON aircraft (learn) WHERE learn = 1;
