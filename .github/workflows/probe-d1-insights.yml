@@ -1,0 +1,26 @@
+# Tijdelijk: welke D1-queries schrijven/lezen de meeste rijen (alleen lezen, geen wijzigingen).
+name: Probe D1 insights
+on: { push: { branches: [probe-d1-insights] } }
+jobs:
+  insights:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: worker } }
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci --no-audit --no-fund || npm i --no-audit --no-fund
+      - name: Insights
+        run: |
+          ID=$(npx wrangler d1 list --json 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const i=s.indexOf("[");const d=JSON.parse(s.slice(i)).find(x=>x.name==="112heli");console.log(d?d.uuid:"")})')
+          sed -i "s/__D1_DATABASE_ID__/$ID/" wrangler.toml
+          P='let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const i=s.indexOf("[");try{for(const q of JSON.parse(s.slice(i)))console.log(JSON.stringify({w:q.totalRowsWritten,r:q.totalRowsRead,runs:q.numberOfTimesRun,avgW:+(q.avgRowsWritten||0).toFixed(1),q:q.query.slice(0,200)}))}catch(e){console.log(s.slice(0,500))}})'
+          echo "----- RESULTAAT -----"
+          for T in 1d 1h; do echo "== writes $T"; npx wrangler d1 insights 112heli --sort-by writes --sort-direction DESC --timePeriod $T --limit 15 --json 2>&1 | node -e "$P"; done
+          echo "== reads 1d"; npx wrangler d1 insights 112heli --sort-by reads --sort-direction DESC --timePeriod 1d --limit 8 --json 2>&1 | node -e "$P"
+          npx wrangler d1 execute 112heli --remote --json --command "SELECT name, tbl_name FROM sqlite_master WHERE type='index'" 2>/dev/null | grep -o '"name":"[^"]*","tbl_name":"[^"]*"'
+          for T in positions flights state aircraft incidents devices activities kv push_log zone_hits; do npx wrangler d1 execute 112heli --remote --json --command "SELECT '$T' t, COUNT(*) n FROM $T" 2>/dev/null | grep -o '"t":"[a-z_]*","n":[0-9]*'; done
+          echo "----- EINDE -----"
