@@ -312,7 +312,8 @@ const AALERTS = "https://api.a-alerts.nl";
 /** The A-Alerts id of an aircraft: its helicopter id (lifeliner3, zulu26 …) or lucht-<hex> for the other aircraft. */
 async function aalertsId(env, hex) {
   const a = await env.DB.prepare("SELECT akey FROM aircraft WHERE hex = ?").bind(hex).first();
-  return a?.akey && a.akey !== hex ? a.akey : `lucht-${hex}`;
+  // RN-01 had its own key ("sar-rn01") before A-Alerts followed it; in A-Alerts it is an aircraft like the others.
+  return a?.akey && a.akey !== hex && a.akey !== "sar-rn01" ? a.akey : `lucht-${hex}`;
 }
 async function aalertsGet(env, path) {
   const root = String(env.AALERTS_SPOOR_URL || AALERTS).replace(/\/+$/, "");

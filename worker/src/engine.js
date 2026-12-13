@@ -66,6 +66,8 @@ export async function fetchADSB(env) {
   // Not in A-Alerts (it follows Dutch aircraft only): the Belgian SAR NH90 RN-01, asked by airframe.
   if (source === "a-alerts") {
     for (const hex of BUITENLAND) {
+      // A-Alerts delivers RN-01 itself now (with ?bijzonder=1, worldwide, with a 48-hour trail); only ask when it is missing.
+      if (list.some((a) => String(a.hex).toLowerCase() === hex)) continue;
       const best = await freshestOf(hexUrls(hex));
       if (best) list.push(best);
     }
