@@ -6,7 +6,7 @@ HOW TO TEST
 2. Tab "Kaart": the live map. Tap an aircraft to open its card at the bottom: heading, altitude, speed, "Nu boven <place>", the route (Deze vlucht / 30 min / 2 uur) with a play button to replay the flight, the places it flew over, its last flights and "Klopt dit toestel niet?" (report a wrong or missing aircraft). The bell on the card makes it a favourite (alert when it takes off).
 3. On the map: the eye button hides aircraft that are not flying; the layers button chooses which kinds are shown.
 4. Tab "Toestellen": all aircraft seen in the last 14 days, grouped by status. Open one for details, favourite, share and "Volg op toegangsscherm" (Live Activity).
-5. Tab "Historie": flights and "several helicopters at one spot" of the last 30 days.
+5. Tab "Historie": flights of the last 48 hours and "several helicopters at one spot" of the last 30 days.
 6. Tab "Instellingen": push alert choices, own zones ("Zone toevoegen"), area radius, appearance, privacy/support links, "Wat is nieuw", and the "More apps by the developer" card.
 7. Widgets: add the 112Heli widgets from the Home Screen widget gallery.
 8. iPad and Mac show the same app; Apple TV shows the live map and the list.

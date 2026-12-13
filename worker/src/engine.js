@@ -1,7 +1,8 @@
-// Ingest: fetch ADS-B, keep state per aircraft, detect takeoff/landing and grote inzet, send pushes.
+// Ingest: fetch the aircraft (A-Alerts first), keep state per aircraft (one kv row, staat.js), detect takeoff/landing and grote inzet, send pushes.
 import { classify, isAirborne, altitude, distanceKm, findClusters, wantsTakeoff, withinRadius, plekVan, bovenPlaats, isHeli, safeJSON, SOORT_LABEL } from "./fleet.js";
 import { fetchAAlertsAircraft } from "./aalerts-fallback.js";
 import { sendPush, isDeadToken, apnsConfigured } from "./apple.js";
+import { joinState } from "./staat.js";
 
 /**
  * Where it landed (A-Alerts "landingsplek benoemen"): "terug op de basis", "geland bij <ziekenhuis>" or "geland bij <plaats>".
@@ -65,6 +66,8 @@ export async function fetchADSB(env) {
   // Not in A-Alerts (it follows Dutch aircraft only): the Belgian SAR NH90 RN-01, asked by airframe.
   if (source === "a-alerts") {
     for (const hex of BUITENLAND) {
+      // A-Alerts delivers RN-01 itself now (with ?bijzonder=1, worldwide, with a 48-hour trail); only ask when it is missing.
+      if (list.some((a) => String(a.hex).toLowerCase() === hex)) continue;
       const best = await freshestOf(hexUrls(hex));
       if (best) list.push(best);
     }
@@ -121,17 +124,6 @@ export const WERELDWIJD = ["4867e6"];
 export const WERELDWIJD_REG = ["PH-GOV"];
 const regUrls = (reg) => [`https://api.adsb.lol/v2/reg/${reg}`, `https://api.airplanes.live/v2/reg/${reg}`, `https://opendata.adsb.fi/api/v2/registration/${reg}`];
 
-/** Airframes recognised for sure before, so they are still known under another callsign (A-Alerts "learned"). */
-async function learned(env) {
-  const heli = new Map(), lucht = new Map();
-  const rows = (await env.DB.prepare("SELECT * FROM aircraft WHERE learn = 1").all()).results || [];
-  for (const r of rows) {
-    if (r.icoon) lucht.set(r.hex, { soort: r.soort, icoon: r.icoon, naam: r.naam });
-    else heli.set(r.hex, { id: r.akey, naam: r.naam, soort: r.soort, basis: r.basis, callsigns: [] });
-  }
-  return { heli, lucht };
-}
-
 /**
  * Speed (kn) and track (°). Some records (e.g. a Dash 8 of the Coastguard) come without them: then they are worked out from
  * the previous position (at most 3 minutes old), or the last known values are kept.
@@ -154,12 +146,18 @@ export function speedAndTrack(ac, prev, t) {
   return { gs: gs ?? prev?.gs ?? null, track: track ?? prev?.track ?? null };
 }
 
-/** One ingest pass. Returns a small summary for logging. */
-export async function ingest(env, records) {
+/**
+ * One ingest pass. Returns a small summary for logging.
+ * ctx = { staat, aircraft } from the run (staat.js): the state lives in memory and is written once per poll by the caller;
+ * positions are not kept here any more (the trail comes from A-Alerts, 48 hours). D1 is only written when something
+ * changes: a new or changed aircraft, a take-off or landing (flights), a grote inzet.
+ */
+export async function ingest(env, records, ctx) {
   const t = now();
   const seen = [];
   const events = [];
-  const known = await learned(env);
+  const { staat, aircraft } = ctx;
+  const known = learnedFrom(aircraft);
 
   for (const ac of records) {
     const info = classify(ac, known.heli, known.lucht);
@@ -169,28 +167,31 @@ export async function ingest(env, records) {
     seen.push(info.hex);
 
     // Callsign change of a known aircraft: often the start of a call-out (A-Alerts "roepnaam gewijzigd").
-    const before = await env.DB.prepare("SELECT callsign FROM aircraft WHERE hex = ?").bind(info.hex).first();
+    const before = aircraft.get(info.hex);
     if (before?.callsign && info.callsign && before.callsign !== info.callsign) {
       events.push({ type: "callsign", aircraft: info, oud: before.callsign, nieuw: info.callsign });
     }
 
     // Learn like A-Alerts: helicopters known by callsign/registration, and all non-defence aircraft.
     const learn = info.icoon ? (info.soort !== "defensie" ? 1 : 0) : (["callsign", "registratie"].includes(info.herkenning) ? 1 : 0);
-    await env.DB.prepare(
-      `INSERT INTO aircraft (hex, akey, reg, callsign, soort, icoon, type, naam, basis, learn, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-       ON CONFLICT(hex) DO UPDATE SET akey = excluded.akey, reg = COALESCE(excluded.reg, reg), callsign = COALESCE(excluded.callsign, callsign),
-         soort = excluded.soort, icoon = excluded.icoon, type = COALESCE(excluded.type, type), naam = excluded.naam,
-         basis = COALESCE(excluded.basis, basis), learn = MAX(learn, excluded.learn), updated_at = excluded.updated_at`
-    ).bind(info.hex, info.key, info.reg, info.callsign, info.soort, info.icoon, info.type, info.naam, info.basis, learn, t).run();
+    const merged = mergeAircraft(before, info, learn, t);
+    if (!before || changed(before, merged)) {
+      await env.DB.prepare(
+        `INSERT INTO aircraft (hex, akey, reg, callsign, soort, icoon, type, naam, basis, learn, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(hex) DO UPDATE SET akey = excluded.akey, reg = excluded.reg, callsign = excluded.callsign, soort = excluded.soort,
+           icoon = excluded.icoon, type = excluded.type, naam = excluded.naam, basis = excluded.basis, learn = excluded.learn, updated_at = excluded.updated_at`
+      ).bind(merged.hex, merged.akey, merged.reg, merged.callsign, merged.soort, merged.icoon, merged.type, merged.naam, merged.basis, merged.learn, t).run();
+    }
+    aircraft.set(info.hex, merged);
 
-    const prev = await env.DB.prepare("SELECT * FROM state WHERE hex = ?").bind(info.hex).first();
+    const prev = staat.map.get(info.hex) || null;
     const airborne = isAirborne(ac);
     const alt = altitude(ac);
     const s = {
       lat: ac.lat, lon: ac.lon, alt, ...speedAndTrack(ac, prev, t),
       airborne: airborne ? 1 : 0, seen_at: t,
       airborne_since: prev?.airborne_since ?? null, landed_at: prev?.landed_at ?? null,
-      flight_id: prev?.flight_id ?? null, pos_at: prev?.pos_at ?? null,
+      flight_id: prev?.flight_id ?? null, max_alt: prev?.max_alt ?? null,
     };
 
     const wasAirborne = Boolean(prev?.airborne);
@@ -206,6 +207,7 @@ export async function ingest(env, records) {
         ).bind(info.hex, t, ac.lat, ac.lon, place, alt).run();
         s.flight_id = r.meta?.last_row_id ?? null;
         s.airborne_since = t;
+        s.max_alt = alt;
         // First seen high in the air (coverage gap, or the worker just started): new flight, but no "opgestegen" push.
         const appeared = (!prev || t - prev.seen_at > 600) && alt != null && alt > 1500;
         if (!appeared) events.push({ type: "takeoff", aircraft: info, lat: ac.lat, lon: ac.lon, place });
@@ -214,55 +216,61 @@ export async function ingest(env, records) {
       s.landed_at = t;
       const spot = landingSpot(ac.lat, ac.lon);
       if (prev.flight_id) {
-        await env.DB.prepare("UPDATE flights SET end_ts = ?, end_lat = ?, end_lon = ?, end_place = ? WHERE id = ?")
-          .bind(t, ac.lat, ac.lon, spot.place, prev.flight_id).run();
+        await env.DB.prepare("UPDATE flights SET end_ts = ?, end_lat = ?, end_lon = ?, end_place = ?, max_alt = MAX(COALESCE(max_alt, 0), ?) WHERE id = ?")
+          .bind(t, ac.lat, ac.lon, spot.place, prev.max_alt ?? 0, prev.flight_id).run();
       }
       events.push({ type: "landing", aircraft: info, lat: ac.lat, lon: ac.lon, ...spot });
     }
-
-    if (airborne && (!prev?.pos_at || t - prev.pos_at >= 20)) {
-      await env.DB.prepare("INSERT INTO positions (hex, ts, lat, lon, alt, gs, track, flight_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
-        .bind(info.hex, t, ac.lat, ac.lon, alt, s.gs, s.track, s.flight_id).run();
-      if (s.flight_id && alt != null) {
-        await env.DB.prepare("UPDATE flights SET max_alt = MAX(COALESCE(max_alt, 0), ?) WHERE id = ?").bind(alt, s.flight_id).run();
-      }
-      s.pos_at = t;
-    }
-
-    // Save the state when something changed, at least once a minute (keeps D1 writes low).
-    const moved = !prev || prev.lat == null || distanceKm(prev.lat, prev.lon, ac.lat, ac.lon) > 0.05;
-    if (!prev || moved || airborne !== wasAirborne || t - prev.seen_at >= 60) {
-      await env.DB.prepare(
-        `INSERT OR REPLACE INTO state (hex, lat, lon, alt, gs, track, airborne, seen_at, airborne_since, landed_at, flight_id, pos_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-      ).bind(info.hex, s.lat, s.lon, s.alt, s.gs, s.track, s.airborne, s.seen_at, s.airborne_since, s.landed_at, s.flight_id, s.pos_at).run();
-    }
+    // Highest altitude of the flight: kept in the state, written to the flight when it ends.
+    if (airborne && alt != null) s.max_alt = Math.max(s.max_alt ?? 0, alt);
+    staat.map.set(info.hex, s);
   }
 
   // Lost signal for 10 minutes while airborne: close the flight.
-  const lost = await env.DB.prepare("SELECT hex, flight_id, lat, lon FROM state WHERE airborne = 1 AND seen_at < ?").bind(t - 600).all();
-  for (const l of lost.results || []) {
-    await env.DB.prepare("UPDATE state SET airborne = 0, landed_at = seen_at WHERE hex = ?").bind(l.hex).run();
+  for (const [hex, l] of staat.map) {
+    if (!l.airborne || l.seen_at >= t - 600) continue;
+    staat.map.set(hex, { ...l, airborne: 0, landed_at: l.seen_at });
     if (l.flight_id) {
-      await env.DB.prepare("UPDATE flights SET end_ts = (SELECT seen_at FROM state WHERE hex = ?), end_lat = ?, end_lon = ? WHERE id = ? AND end_ts IS NULL")
-        .bind(l.hex, l.lat, l.lon, l.flight_id).run();
+      await env.DB.prepare("UPDATE flights SET end_ts = ?, end_lat = ?, end_lon = ?, max_alt = MAX(COALESCE(max_alt, 0), ?) WHERE id = ? AND end_ts IS NULL")
+        .bind(l.seen_at, l.lat, l.lon, l.max_alt ?? 0, l.flight_id).run();
     }
   }
 
-  await detectIncidents(env, t, events);
+  await detectIncidents(env, t, events, ctx);
   await notify(env, events);
-  await zonePushes(env, t, seen);
-  await updateActivities(env, t);
+  await zonePushes(env, t, seen, ctx);
+  await updateActivities(env, t, ctx);
   return { matched: seen.length, events: events.map((e) => `${e.type}:${e.aircraft?.naam || e.place || ""}`) };
+}
+
+/** The aircraft row as the old upsert left it: new values win, but a missing reg/callsign/type/basis keeps the old one. */
+export function mergeAircraft(before, info, learn, t) {
+  const m = {
+    hex: info.hex, akey: info.key, reg: info.reg ?? before?.reg ?? null, callsign: info.callsign ?? before?.callsign ?? null,
+    soort: info.soort, icoon: info.icoon ?? null, type: info.type ?? before?.type ?? null, naam: info.naam,
+    basis: info.basis ?? before?.basis ?? null, learn: Math.max(before?.learn ?? 0, learn), updated_at: before?.updated_at ?? t,
+  };
+  if (!before || changed(before, m)) m.updated_at = t;
+  return m;
+}
+const FIELDS = ["akey", "reg", "callsign", "soort", "icoon", "type", "naam", "basis", "learn"];
+export const changed = (a, b) => FIELDS.some((f) => (a[f] ?? null) !== (b[f] ?? null));
+
+/** Airframes recognised for sure before, so they are still known under another callsign (A-Alerts "learned"). */
+function learnedFrom(aircraft) {
+  const heli = new Map(), lucht = new Map();
+  for (const r of aircraft.values()) {
+    if (!r.learn) continue;
+    if (r.icoon) lucht.set(r.hex, { soort: r.soort, icoon: r.icoon, naam: r.naam });
+    else heli.set(r.hex, { id: r.akey, naam: r.naam, soort: r.soort, basis: r.basis, callsigns: [] });
+  }
+  return { heli, lucht };
 }
 
 // ------------------------------------------------------------------ grote inzet
 
-async function detectIncidents(env, t, events) {
-  const rows = (await env.DB.prepare(
-    `SELECT s.hex, s.lat, s.lon, s.alt, s.gs, s.airborne, a.soort, a.icoon, a.naam FROM state s JOIN aircraft a ON a.hex = s.hex
-     WHERE s.seen_at > ?`
-  ).bind(t - 300).all()).results || [];
+async function detectIncidents(env, t, events, ctx) {
+  const rows = joinState(ctx.aircraft, ctx.staat).filter((r) => r.seen_at > t - 300);
   const clusters = findClusters(rows.map((r) => ({ ...r, airborne: Boolean(r.airborne) })));
   const active = (await env.DB.prepare("SELECT * FROM incidents WHERE end_ts IS NULL").all()).results || [];
 
@@ -347,14 +355,12 @@ export function zonesHit(device, aircraft) {
     distanceKm(z.lat, z.lon, aircraft.lat, aircraft.lon) <= Math.min(Math.max(Number(z.km) || 3, 1), 25));
 }
 
-async function zonePushes(env, t, hexes) {
+async function zonePushes(env, t, hexes, ctx) {
   if (!hexes.length || !apnsConfigured(env)) return;
   const devices = (await env.DB.prepare("SELECT * FROM devices WHERE enabled = 1 AND zones != '[]'").all()).results || [];
   if (!devices.length) return;
-  const marks = hexes.map(() => "?").join(",");
-  const rows = (await env.DB.prepare(
-    `SELECT s.hex, s.lat, s.lon, s.airborne, a.naam, a.soort, a.icoon FROM state s JOIN aircraft a ON a.hex = s.hex WHERE s.hex IN (${marks})`
-  ).bind(...hexes).all()).results || [];
+  const want = new Set(hexes);
+  const rows = joinState(ctx.aircraft, ctx.staat).filter((r) => want.has(r.hex));
   for (const d of devices) {
     for (const r of rows) {
       const a = { ...r, airborne: Boolean(r.airborne) };
@@ -385,13 +391,12 @@ export function activityState(a, s, t) {
   };
 }
 
-async function updateActivities(env, t) {
+async function updateActivities(env, t, ctx) {
   if (!apnsConfigured(env)) return;
-  const rows = (await env.DB.prepare(
-    `SELECT v.token, v.hex, v.environment, v.created_at, v.last_sent, a.naam, a.soort, a.icoon, a.reg,
-            s.lat, s.lon, s.alt, s.gs, s.track, s.airborne, s.seen_at, s.landed_at
-     FROM activities v LEFT JOIN aircraft a ON a.hex = v.hex LEFT JOIN state s ON s.hex = v.hex`
-  ).all()).results || [];
+  const acts = (await env.DB.prepare("SELECT token, hex, environment, created_at, last_sent FROM activities").all()).results || [];
+  const pick = (o, keys) => Object.fromEntries(keys.map((k) => [k, o?.[k] ?? null]));
+  const rows = acts.map((v) => ({ ...v, ...pick(ctx.aircraft.get(v.hex), ["naam", "soort", "icoon", "reg"]),
+    ...pick(ctx.staat.map.get(v.hex), ["lat", "lon", "alt", "gs", "track", "airborne", "seen_at", "landed_at"]) }));
 
   for (const r of rows) {
     const s = r.seen_at != null ? r : null;
@@ -417,8 +422,8 @@ export async function cleanup(env) {
   const row = await env.DB.prepare("SELECT at FROM kv WHERE key = 'cleanup'").first();
   if (row && t - row.at < 3600) return;
   const keep = t - Number(env.RETENTION_DAYS || 30) * 86400;
+  // Positions are no longer kept here (the trail comes from A-Alerts); the flight list stays for the beheer statistics.
   await env.DB.batch([
-    env.DB.prepare("DELETE FROM positions WHERE ts < ?").bind(keep),
     env.DB.prepare("DELETE FROM flights WHERE start_ts < ?").bind(keep),
     env.DB.prepare("DELETE FROM incidents WHERE start_ts < ?").bind(keep),
     env.DB.prepare("DELETE FROM zone_hits WHERE at < ?").bind(t - 86400),

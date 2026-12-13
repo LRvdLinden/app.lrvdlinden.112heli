@@ -1,6 +1,7 @@
 // 112Heli beheer: login, overview, aircraft, reports and own pushmeldingen.
 // Used by LRbeheer (environment 112Heli) and the web beheer on 112heli.lrvdlinden.app/beheer.
 // Login with the shared beheer login (BEHEER_USER / BEHEER_PASSWORD) gives a signed token of 30 days.
+import { loadStaat } from "./staat.js";
 import { sendPush, isDeadToken, apnsConfigured, mapkitConfigured } from "./apple.js";
 import { SOORTEN } from "./fleet.js";
 import { downloadsSummary } from "./asc.js";
@@ -94,16 +95,17 @@ const count = async (env, sql, ...args) => (await env.DB.prepare(sql).bind(...ar
 
 export async function overview(env) {
   const t = now();
-  const last = await env.DB.prepare("SELECT value, at FROM kv WHERE key = 'last_ingest'").first();
-  let lastResult = null;
-  try { lastResult = last?.value ? JSON.parse(last.value) : null; } catch { lastResult = null; }
+  const staat = await loadStaat(env);
+  const last = { at: staat.at };
+  const lastResult = staat.last;
+  const states = [...staat.map.values()];
   const weer = await env.DB.prepare("SELECT value, at FROM kv WHERE key = 'weer'").first();
   const since14 = t - 14 * 86400;
 
   const [toestellen, inLucht, gezien24, apparaten, apparatenAan, metZones, liveActivities, vluchtenVandaag, vluchten7, inzetten7, openMeldingen, actieveInzetten] = await Promise.all([
     count(env, "SELECT COUNT(*) AS n FROM aircraft"),
-    count(env, "SELECT COUNT(*) AS n FROM state WHERE airborne = 1 AND seen_at > ?", t - 120),
-    count(env, "SELECT COUNT(*) AS n FROM state WHERE seen_at > ?", t - 86400),
+    states.filter((s) => s.airborne && s.seen_at > t - 120).length,
+    states.filter((s) => s.seen_at > t - 86400).length,
     count(env, "SELECT COUNT(*) AS n FROM devices"),
     count(env, "SELECT COUNT(*) AS n FROM devices WHERE enabled = 1"),
     count(env, "SELECT COUNT(*) AS n FROM devices WHERE zones != '[]'"),
@@ -167,10 +169,13 @@ function startOfToday(t) {
 
 export async function aircraftList(env) {
   const t = now();
-  const rows = (await env.DB.prepare(`SELECT a.*, s.seen_at, s.airborne, s.lat, s.lon, s.alt,
+  const staat = await loadStaat(env);
+  const rows = ((await env.DB.prepare(`SELECT a.*,
       (SELECT COUNT(*) FROM flights f WHERE f.hex = a.hex AND f.start_ts > ?) AS vluchten30,
       (SELECT MAX(start_ts) FROM flights f WHERE f.hex = a.hex) AS laatsteVlucht
-      FROM aircraft a LEFT JOIN state s ON s.hex = a.hex ORDER BY s.seen_at DESC NULLS LAST`).bind(t - 30 * 86400).all()).results || [];
+      FROM aircraft a`).bind(t - 30 * 86400).all()).results || [])
+    .map((a) => { const s = staat.map.get(a.hex) || {}; return { ...a, seen_at: s.seen_at ?? null, airborne: s.airborne ?? 0, lat: s.lat ?? null, lon: s.lon ?? null, alt: s.alt ?? null }; })
+    .sort((a, b) => (b.seen_at ?? -1) - (a.seen_at ?? -1));
   return {
     toestellen: rows.map((r) => ({
       hex: r.hex, key: r.akey, reg: r.reg, callsign: r.callsign, soort: r.soort, soortNaam: SOORT_NAMEN[r.soort] || r.soort,
