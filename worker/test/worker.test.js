@@ -5,6 +5,15 @@ import { DatabaseSync } from "node:sqlite";
 import { classify, isAirborne, findClusters, wantsTakeoff, distanceKm, plekVan, bovenPlaats } from "../src/fleet.js";
 import { ingest, activityState } from "../src/engine.js";
 import worker from "../src/index.js";
+import { loadStaat, saveStaat, loadAircraft } from "../src/staat.js";
+
+// One poll as runIngest does it: state from the kv row, ingest in memory, state written back as one row.
+async function poll(env, records) {
+  const ctx = { staat: await loadStaat(env), aircraft: await loadAircraft(env) };
+  const r = await ingest(env, records, ctx);
+  await saveStaat(env, ctx.staat, r, Math.floor(Date.now() / 1000));
+  return r;
+}
 
 // ---- Minimal D1 stand-in on node:sqlite (prepare/bind/first/all/run/batch).
 function d1() {
@@ -102,17 +111,20 @@ test("ingest: takeoff, positions, landing and API", async () => {
   const rec = (alt, gs, lat = 52.3, lon = 5.5) => [{ hex: "484A1B", r: "PH-LLN", flight: "LIFELN4", t: "EC35", lat, lon, alt_baro: alt, gs, track: 90, seen_pos: 1 },
     { hex: "484369", r: "PH-BQB", flight: "KLM701", lat: 52, lon: 4, alt_baro: 30000, gs: 450 }];
 
-  let r = await ingest(env, rec("ground", 0));
+  let r = await poll(env, rec("ground", 0));
   assert.equal(r.matched, 1);
   assert.equal(DB.raw.prepare("SELECT COUNT(*) n FROM aircraft").get().n, 1);
 
-  r = await ingest(env, rec(800, 100, 52.31, 5.52));
+  r = await poll(env, rec(800, 100, 52.31, 5.52));
   assert.deepEqual(r.events, ["takeoff:Lifeliner 4"]);
   const f = DB.raw.prepare("SELECT * FROM flights").get();
   assert.ok(f && f.end_ts == null);
-  assert.equal(DB.raw.prepare("SELECT COUNT(*) n FROM positions").get().n, 1);
+  // No positions in D1 any more (the trail comes from A-Alerts); the state is one kv row.
+  assert.equal(DB.raw.prepare("SELECT COUNT(*) n FROM positions").get().n, 0);
+  assert.equal(DB.raw.prepare("SELECT COUNT(*) n FROM state").get().n, 0);
+  assert.ok(DB.raw.prepare("SELECT value FROM kv WHERE key = 'staat'").get().value.includes("484a1b"));
 
-  r = await ingest(env, rec("ground", 0, 52.4, 5.6));
+  r = await poll(env, rec("ground", 0, 52.4, 5.6));
   assert.deepEqual(r.events, ["landing:Lifeliner 4"]);
   assert.ok(DB.raw.prepare("SELECT end_ts FROM flights").get().end_ts != null);
 
@@ -130,7 +142,7 @@ test("ingest: takeoff, positions, landing and API", async () => {
 
 test("ingest: aircraft first seen high in the air gives no takeoff push event", async () => {
   const env = { DB: d1() };
-  const r = await ingest(env, [{ hex: "484AC0", r: "PH-PXZ", flight: "ZXP26", lat: 52.1, lon: 5.1, alt_baro: 2500, gs: 120, seen_pos: 0 }]);
+  const r = await poll(env, [{ hex: "484AC0", r: "PH-PXZ", flight: "ZXP26", lat: 52.1, lon: 5.1, alt_baro: 2500, gs: 120, seen_pos: 0 }]);
   assert.deepEqual(r.events, []);
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM flights").get().n, 1);
 });
@@ -141,8 +153,8 @@ test("grote inzet is detected once", async () => {
     { hex: "000001", flight: "LIFELN4", lat: 52.6, lon: 5.2, alt_baro: alt, gs: 0, seen_pos: 0 },
     { hex: "000002", flight: "LIFELN3", lat: 52.604, lon: 5.204, alt_baro: alt, gs: 0, seen_pos: 0 },
   ];
-  await ingest(env, two("ground"));
-  const r = await ingest(env, two("ground"));
+  await poll(env, two("ground"));
+  const r = await poll(env, two("ground"));
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM incidents").get().n, 1);
   assert.ok(!r.events.some((e) => e.startsWith("incident")));
   const inc = await (await worker.fetch(new Request("https://x/v1/incidents"), env)).json();
@@ -237,23 +249,41 @@ test("beheer: login, token, overview, aircraft, reports and push", async () => {
   assert.deepEqual((await (await call("/v1/beheer/push", {}, login.token)).json()).berichten, []);
 });
 
-test("spoor and vluchten in the A-Alerts format", async () => {
+test("spoor and vluchten come from A-Alerts (48 hours), by the A-Alerts id", async () => {
   const env = { DB: d1() };
   const t = Math.floor(Date.now() / 1000);
-  await env.DB.prepare("INSERT INTO flights (id, hex, start_ts, max_alt) VALUES (1, 'abc123', ?, 900)").bind(t - 900).run();
-  await env.DB.prepare("INSERT INTO state (hex, airborne, seen_at, flight_id) VALUES ('abc123', 1, ?, 1)").bind(t).run();
-  for (let i = 0; i < 10; i++) {
-    await env.DB.prepare("INSERT INTO positions (hex, ts, lat, lon, alt, flight_id) VALUES ('abc123', ?, ?, 6.0, 800, 1)").bind(t - 900 + i * 90, 52.2 + i * 0.01).run();
-  }
-  const s = await (await worker.fetch(new Request("https://x/v1/aircraft/abc123/spoor?scope=vlucht"), env)).json();
-  assert.equal(s.punten.length, 10);
-  assert.equal(s.vlucht.onderweg, true);
-  assert.ok(s.vlucht.afstand_km > 9 && s.vlucht.afstand_km < 11);
-  assert.ok(Array.isArray(s.plaatsen) && s.plaatsen.length >= 1);
-  const k = await (await worker.fetch(new Request("https://x/v1/aircraft/abc123/spoor?scope=kort"), env)).json();
-  assert.equal(k.punten.length, 10);
-  const v = await (await worker.fetch(new Request("https://x/v1/aircraft/abc123/vluchten"), env)).json();
-  assert.equal(v.vluchten[0].duur_min, 15);
+  await env.DB.prepare("INSERT INTO aircraft (hex, akey, soort, naam, updated_at) VALUES ('484a1b', 'lifeliner4', 'trauma', 'Lifeliner 4', 1)").run();
+  await env.DB.prepare("INSERT INTO aircraft (hex, akey, soort, icoon, naam, updated_at) VALUES ('480abc', '480abc', 'defensie', 'reaper', 'MQ-9', 1)").run();
+  await env.DB.prepare("INSERT INTO flights (id, hex, start_ts, end_ts, max_alt) VALUES (1, '484a1b', ?, ?, 900)").bind(t - 900, t - 300).run();
+  const punten = Array.from({ length: 10 }, (_, i) => ({ t: new Date((t - 1000 + i * 90) * 1000).toISOString(), lat: 52.2 + i * 0.01, lon: 6, hoogte_ft: 800, snelheid_kt: 100, koers: 0, grond: false }));
+  const asked = [];
+  const orig = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    asked.push(String(url));
+    const u = new URL(String(url));
+    const body = u.pathname.endsWith("/vluchten") ? { vluchten: Array.from({ length: 12 }, () => ({ duur_min: 15 })) }
+      : { punten, plaatsen: [{ plaats: "Teuge" }], vlucht: { onderweg: true, afstand_km: 10 } };
+    return new Response(JSON.stringify(body), { status: 200 });
+  };
+  try {
+    const s = await (await worker.fetch(new Request("https://x/v1/aircraft/484a1b/spoor?scope=vlucht"), env)).json();
+    assert.equal(s.punten.length, 10);
+    assert.equal(s.vlucht.onderweg, true);
+    assert.equal(s.plaatsen.length, 1);
+    assert.ok(asked.at(-1).includes("/v1/helikopters/lifeliner4/spoor?scope=vlucht"));
+    await worker.fetch(new Request("https://x/v1/aircraft/480abc/spoor?scope=kort"), env);
+    assert.ok(asked.at(-1).includes("/v1/helikopters/lucht-480abc/spoor?scope=kort"));
+    const v = await (await worker.fetch(new Request("https://x/v1/aircraft/484a1b/vluchten"), env)).json();
+    assert.equal(v.vluchten.length, 10);
+    // A flight's track: the A-Alerts points between its start and end.
+    const tr = await (await worker.fetch(new Request("https://x/v1/flights/1/track"), env)).json();
+    assert.ok(tr.points.length >= 6 && tr.points.length <= 8);
+    assert.equal(tr.points[0].alt, 800);
+    // A-Alerts down: empty, no error.
+    globalThis.fetch = async () => new Response("x", { status: 502 });
+    const leeg = await (await worker.fetch(new Request("https://x/v1/aircraft/484a1b/track?minutes=60"), env)).json();
+    assert.deepEqual(leeg.points, []);
+  } finally { globalThis.fetch = orig; }
 });
 
 test("abroad: nearest big city for Max Verstappen's jet", async () => {
@@ -597,4 +627,21 @@ test("Nieuwe toestellen via de reserve: C-17 (SAC), RQ-4D, MMF-tanker, C-390, F-
   assert.equal(c({ hex: "48050b" }), "defensie:f35:F-35 F-012");
   assert.equal(c({ hex: "480c22", t: "GLF6", r: "V-11" }), null); // a Gulfstream needs the military flag
   assert.equal(c({ hex: "480c22", t: "GLF6", r: "V-11", dbFlags: 1 }), "defensie:gulfstream:Gulfstream G650 V-11");
+});
+
+test("ingest writes D1 only when something changes (one state row per poll)", async () => {
+  const env = { DB: d1() };
+  let writes = 0;
+  const prep = env.DB.prepare;
+  env.DB.prepare = (sql) => {
+    const st = prep(sql);
+    const wrap = (x) => ({ ...x, bind: (...a) => wrap(x.bind(...a)), run: async () => { const r = await x.run(); writes += r.meta.changes || 0; return r; } });
+    return wrap(st);
+  };
+  const rec = [{ hex: "484A1B", r: "PH-LLN", flight: "LIFELN4", lat: 52.3, lon: 5.5, alt_baro: 900, gs: 100, track: 90, seen_pos: 0 }];
+  await poll(env, rec);
+  writes = 0;
+  for (let i = 0; i < 4; i++) await poll(env, rec);
+  // Same aircraft, still flying: only the state row is written, once per poll (rows changed, as D1 counts them).
+  assert.equal(writes, 4);
 });

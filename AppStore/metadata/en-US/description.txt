@@ -18,7 +18,7 @@ ALERTS
 ALL ABOUT ONE AIRCRAFT
 • Status: in the air, at the base, on the ground or out of view
 • The weather at the aircraft: wind, gusts, visibility and cloud cover
-• Every flight of the last 30 days, with where it landed
+• Every flight of the last 48 hours, with where it landed
 • Follow an aircraft on your Lock Screen with a Live Activity
 
 ON ALL YOUR DEVICES

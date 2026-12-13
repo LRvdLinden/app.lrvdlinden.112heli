@@ -6,7 +6,7 @@ HOE TE TESTEN
 2. Tab "Kaart": de live kaart. Tik op een toestel voor de kaart onderaan: koers, hoogte, snelheid, "Nu boven <plaats>", de route (Deze vlucht / 30 min / 2 uur) met afspeelknop, de plaatsen waarboven hij vloog, de laatste vluchten en "Klopt dit toestel niet?". Het belletje maakt hem favoriet.
 3. Op de kaart: het oog verbergt toestellen die niet vliegen; de lagenknop kiest welke soorten je ziet.
 4. Tab "Toestellen": alle toestellen van de laatste 14 dagen, per status. Open er een voor details, favoriet, delen en "Volg op toegangsscherm" (Live Activity).
-5. Tab "Historie": vluchten en "meerdere helikopters op één plek" van 30 dagen.
+5. Tab "Historie": vluchten van de afgelopen 48 uur en "meerdere helikopters op één plek" van 30 dagen.
 6. Tab "Instellingen": meldingen, eigen zones, gebied, weergave, privacy en support, "Wat is nieuw" en de kaart "Meer apps van de ontwikkelaar".
 7. Widgets: voeg de 112Heli-widgets toe via de widgetgalerij.
 8. iPad en Mac tonen dezelfde app; Apple TV toont de live kaart en de lijst.

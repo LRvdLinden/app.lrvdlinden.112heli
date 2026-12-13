@@ -3,10 +3,10 @@
 //  GET  /health
 //  GET  /v1/live                        all followed aircraft with their latest state + active grote inzetten
 //  GET  /v1/mapkit-token                MapKit JS token for the website (origin-bound)
-//  GET  /v1/aircraft/:hex/track?minutes=60
+//  GET  /v1/aircraft/:hex/track?minutes=60   (trail from A-Alerts, 48 hours)
 //  GET  /v1/aircraft/:hex/spoor?scope=vlucht|kort|lang   trail (A-Alerts format): punten, plaatsen, vlucht
 //  GET  /v1/aircraft/:hex/vluchten      last flights (A-Alerts format)
-//  GET  /v1/flights?days=30[&hex=]      flights (newest first)
+//  GET  /v1/flights?days=2[&hex=]       flights of the last 48 hours (newest first)
 //  GET  /v1/flights/:id/track
 //  POST /v1/kijkers                   { site, id } → how many people have that site open now (anonymous id per tab)
 //  GET  /v1/kijkers?site=mv3           the same count without checking in
@@ -33,8 +33,8 @@ import { apnsConfigured, mapkitToken, mapkitConfigured, sendPush, isDeadToken } 
 import { SOORTEN, STANDAARD_SOORTEN, plekVan, bovenPlaats } from "./fleet.js";
 import * as beheer from "./beheer.js";
 import { syncDownloads } from "./asc.js";
-import { plaatsenUit } from "./aalerts/plaats.js";
 import { distanceKm } from "./fleet.js";
+import { loadStaat, saveStaat, loadAircraft, joinState } from "./staat.js";
 const now = () => Math.floor(Date.now() / 1000);
 
 const CORS = {
@@ -68,14 +68,13 @@ function aircraftJSON(r, t) {
 
 async function live(env) {
   const t = now();
-  const rows = await env.DB.prepare(
-    `SELECT a.*, s.lat, s.lon, s.alt, s.gs, s.track, s.airborne, s.seen_at, s.airborne_since, s.landed_at
-     FROM aircraft a LEFT JOIN state s ON s.hex = a.hex WHERE s.seen_at > ? ORDER BY a.soort, a.naam`
-  ).bind(t - 14 * 86400).all();
+  const [staat, aircraft] = await Promise.all([loadStaat(env), loadAircraft(env)]);
+  const rows = joinState(aircraft, staat).filter((r) => r.seen_at > t - 14 * 86400)
+    .sort((a, b) => String(a.soort).localeCompare(String(b.soort)) || String(a.naam).localeCompare(String(b.naam)));
   const incidents = await env.DB.prepare("SELECT * FROM incidents WHERE end_ts IS NULL ORDER BY start_ts DESC").all();
   return {
     updated: t,
-    aircraft: (rows.results || []).map((r) => aircraftJSON(r, t)),
+    aircraft: rows.map((r) => aircraftJSON(r, t)),
     incidents: (incidents.results || []).map(incidentJSON),
     weer: await currentWeer(env),
   };
@@ -156,12 +155,11 @@ async function route(request, env) {
   if (m === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
 
   if (p === "/" || p === "/health") {
-    const last = await env.DB.prepare("SELECT value, at FROM kv WHERE key = 'last_ingest'").first();
-    let result = null;
-    try { result = JSON.parse(last?.value || "null"); } catch {}
-    const feedOk = Boolean(last?.at && now() - last.at < 300 && result && !result.error);
+    const staat = await loadStaat(env);
+    const result = staat.last;
+    const feedOk = Boolean(staat.at && now() - staat.at < 300 && result && !result.error);
     return json({ ok: feedOk, apiOk: true, feedOk, source: result?.source || null,
-      app: "112Heli", lastIngest: last?.at ?? null, lastResult: last?.value ?? null,
+      app: "112Heli", lastIngest: staat.at ?? null, lastResult: result ? JSON.stringify(result) : null,
       apns: apnsConfigured(env), mapkit: mapkitConfigured(env),
       verkeer: Boolean(env.VERKEER_URL && env.VERKEER_TOKEN) });
   }
@@ -173,9 +171,10 @@ async function route(request, env) {
 
   let r;
   if ((r = p.match(/^\/v1\/aircraft\/([0-9a-f]{6})\/track$/i)) && m === "GET") {
-    const minutes = clampInt(url.searchParams.get("minutes"), 5, 1440, 60);
-    const rows = await env.DB.prepare("SELECT * FROM positions WHERE hex = ? AND ts > ? ORDER BY ts").bind(r[1].toLowerCase(), now() - minutes * 60).all();
-    return json({ hex: r[1].toLowerCase(), points: (rows.results || []).map(pointJSON) }, 200, 10);
+    const minutes = clampInt(url.searchParams.get("minutes"), 5, 2880, 60);
+    const hex = r[1].toLowerCase();
+    const pts = await aalertsPunten(env, hex, now() - minutes * 60, Infinity);
+    return json({ hex, points: pts.map(pointJSON) }, 200, 10);
   }
   if ((r = p.match(/^\/v1\/aircraft\/([0-9a-f]{6})\/spoor$/i)) && m === "GET") {
     return json(await spoor(env, r[1].toLowerCase(), url.searchParams.get("scope") || "vlucht"), 200, 10);
@@ -184,8 +183,10 @@ async function route(request, env) {
     return json(await vluchten(env, r[1].toLowerCase()), 200, 20);
   }
   if (p === "/v1/flights" && m === "GET") {
-    const days = clampInt(url.searchParams.get("days"), 1, 30, 30);
+    // 48 hours of history: the trail of a flight comes from A-Alerts, which keeps 48 hours. The flight list itself is kept
+    // 30 days (beheer); only MV3 (Max's jet) still shows that whole logbook, the app shows 48 hours.
     const hex = (url.searchParams.get("hex") || "").toLowerCase();
+    const days = clampInt(url.searchParams.get("days"), 1, hex === "4867e6" ? 30 : 2, 2);
     const sql = `SELECT f.*, a.naam, a.reg, a.soort, a.icoon, a.type, a.callsign FROM flights f JOIN aircraft a ON a.hex = f.hex
                  WHERE f.start_ts > ? ${/^[0-9a-f]{6}$/.test(hex) ? "AND f.hex = ?" : ""} ORDER BY f.start_ts DESC LIMIT 500`;
     const stmt = env.DB.prepare(sql);
@@ -199,8 +200,9 @@ async function route(request, env) {
     }, 200, 30);
   }
   if ((r = p.match(/^\/v1\/flights\/(\d+)\/track$/)) && m === "GET") {
-    const rows = await env.DB.prepare("SELECT * FROM positions WHERE flight_id = ? ORDER BY ts").bind(Number(r[1])).all();
-    return json({ id: Number(r[1]), points: (rows.results || []).map(pointJSON) }, 200, 30);
+    const f = await env.DB.prepare("SELECT hex, start_ts, end_ts FROM flights WHERE id = ?").bind(Number(r[1])).first();
+    const pts = f ? await aalertsPunten(env, f.hex, f.start_ts - 30, f.end_ts ? f.end_ts + 30 : Infinity) : [];
+    return json({ id: Number(r[1]), points: pts.map(pointJSON) }, 200, 30);
   }
   if (p === "/v1/kijkers" && m === "POST") {
     let body; try { body = await request.json(); } catch { return bad("ongeldige JSON"); }
@@ -260,18 +262,6 @@ async function route(request, env) {
 
 // ------------------------------------------------------------------ trail and flights in the A-Alerts format
 
-const iso = (ts) => new Date(ts * 1000).toISOString();
-const routeKm = (pts) => pts.reduce((sum, q, i) => (i ? sum + distanceKm(pts[i - 1].lat, pts[i - 1].lon, q.lat, q.lon) : 0), 0);
-
-function vluchtJSON(f, pts, t) {
-  const einde = f.end_ts ?? null;
-  return {
-    start: iso(f.start_ts), einde: einde ? iso(einde) : null, onderweg: einde == null,
-    duur_min: Math.max(0, Math.round(((einde ?? t) - f.start_ts) / 60)),
-    afstand_km: Math.round(routeKm(pts) * 10) / 10, max_hoogte_ft: f.max_alt ?? 0,
-  };
-}
-
 const KIJKER_SITES = new Set(["mv3", "112heli"]);
 /** Live viewer count: a tab checks in every 30 s with a random id; it counts for 75 s. */
 async function kijkers(env, site, id) {
@@ -316,35 +306,46 @@ async function f1(env) {
   }
 }
 
-/** Trail of one aircraft: the current (or last) flight, the last 30 minutes or the last 2 hours. */
-async function spoor(env, hex, scope) {
-  const t = now();
-  const state = await env.DB.prepare("SELECT flight_id, airborne FROM state WHERE hex = ?").bind(hex).first();
-  const flight = state?.flight_id
-    ? await env.DB.prepare("SELECT * FROM flights WHERE id = ?").bind(state.flight_id).first()
-    : await env.DB.prepare("SELECT * FROM flights WHERE hex = ? ORDER BY start_ts DESC LIMIT 1").bind(hex).first();
-  const flightPts = flight ? (await env.DB.prepare("SELECT ts, lat, lon, alt FROM positions WHERE flight_id = ? ORDER BY ts").bind(flight.id).all()).results || [] : [];
-  let pts = flightPts;
-  if (scope === "kort" || scope === "lang") {
-    pts = (await env.DB.prepare("SELECT ts, lat, lon, alt FROM positions WHERE hex = ? AND ts > ? ORDER BY ts").bind(hex, t - (scope === "kort" ? 1800 : 7200)).all()).results || [];
-  }
-  return {
-    punten: pts.map((q) => ({ t: iso(q.ts), lat: q.lat, lon: q.lon, hoogte_ft: q.alt, grond: false })),
-    plaatsen: plaatsenUit(flightPts.map((q) => ({ at: q.ts * 1000, lat: q.lat, lon: q.lon, grond: false }))),
-    vlucht: flight ? vluchtJSON(flight, flightPts, t) : null,
-  };
+// ------------------------------------------------------------------ trail from A-Alerts (48 hours)
+
+const AALERTS = "https://api.a-alerts.nl";
+/** The A-Alerts id of an aircraft: its helicopter id (lifeliner3, zulu26 …) or lucht-<hex> for the other aircraft. */
+async function aalertsId(env, hex) {
+  const a = await env.DB.prepare("SELECT akey FROM aircraft WHERE hex = ?").bind(hex).first();
+  return a?.akey && a.akey !== hex ? a.akey : `lucht-${hex}`;
+}
+async function aalertsGet(env, path) {
+  const root = String(env.AALERTS_SPOOR_URL || AALERTS).replace(/\/+$/, "");
+  const res = await fetch(root + path, {
+    headers: { accept: "application/json", "user-agent": "112Heli/1.0 (+https://112heli.lrvdlinden.app)" },
+    signal: AbortSignal.timeout(10_000), cf: { cacheTtl: 10, cacheEverything: true },
+  }).catch(() => null);
+  if (!res?.ok) return null;
+  return res.json().catch(() => null);
+}
+/** All positions of the last 48 hours of one aircraft between two times (seconds), as { ts, lat, lon, alt, gs, track }. */
+async function aalertsPunten(env, hex, from, to) {
+  const id = await aalertsId(env, hex);
+  const body = await aalertsGet(env, `/v1/helikopters/${encodeURIComponent(id)}/spoor?scope=vandaag`);
+  return (body?.punten || []).map((q) => ({ ts: Math.floor(Date.parse(q.t) / 1000), lat: q.lat, lon: q.lon, alt: q.hoogte_ft ?? null,
+    gs: q.snelheid_kt ?? null, track: q.koers ?? null, grond: Boolean(q.grond) })).filter((q) => q.ts >= from && q.ts <= to);
 }
 
-/** Last 10 flights of one aircraft, with duration and distance. */
+/** Trail of one aircraft (A-Alerts format): the current (or last) flight, the last 30 minutes or the last 2 hours. */
+async function spoor(env, hex, scope) {
+  const id = await aalertsId(env, hex);
+  const s = scope === "kort" ? "kort" : scope === "lang" ? "vandaag" : "vlucht";
+  const body = await aalertsGet(env, `/v1/helikopters/${encodeURIComponent(id)}/spoor?scope=${s}`);
+  let punten = body?.punten || [];
+  if (scope === "lang") { const van = Date.now() - 7200_000; punten = punten.filter((q) => Date.parse(q.t) >= van); }
+  return { punten, plaatsen: body?.plaatsen || [], vlucht: body?.vlucht || null };
+}
+
+/** Last 10 flights of one aircraft (A-Alerts, 48 hours). */
 async function vluchten(env, hex) {
-  const t = now();
-  const rows = (await env.DB.prepare("SELECT * FROM flights WHERE hex = ? ORDER BY start_ts DESC LIMIT 10").bind(hex).all()).results || [];
-  const out = [];
-  for (const f of rows) {
-    const pts = (await env.DB.prepare("SELECT lat, lon FROM positions WHERE flight_id = ? ORDER BY ts").bind(f.id).all()).results || [];
-    out.push(vluchtJSON(f, pts, t));
-  }
-  return { vluchten: out };
+  const id = await aalertsId(env, hex);
+  const body = await aalertsGet(env, `/v1/helikopters/${encodeURIComponent(id)}/vluchten`);
+  return { vluchten: (body?.vluchten || []).slice(0, 10) };
 }
 
 async function routeBeheer(request, env, url, p, m) {
@@ -371,20 +372,21 @@ async function routeBeheer(request, env, url, p, m) {
 async function runIngest(env) {
   const polls = clampInt(env.POLLS_PER_RUN, 1, 6, 4);
   const results = [];
+  // The state of all aircraft is read once and kept in memory; after every poll it is written as one row (staat.js),
+  // with the result of the poll, so /health and /v1/live stay fresh even if the run is cut short.
+  const ctx = { staat: await loadStaat(env), aircraft: await loadAircraft(env) };
   for (let i = 0; i < polls; i++) {
     const started = Date.now();
     try {
       const records = await fetchADSB(env);
-      results.push({ ...await ingest(env, records), source: records._source || "adsb.lol" });
+      results.push({ ...await ingest(env, records, ctx), source: records._source || "adsb.lol" });
     } catch (e) {
       console.error("[ingest]", e.message);
       results.push({ error: e.message });
     }
-    // Write the result after every poll, so /health shows it even if the run is cut short.
-    await env.DB.prepare("INSERT OR REPLACE INTO kv (key, value, at) VALUES ('last_ingest', ?, ?)").bind(JSON.stringify(results.at(-1)), now()).run();
+    await saveStaat(env, ctx.staat, results.at(-1), now());
     if (i < polls - 1) await new Promise((res) => setTimeout(res, Math.max(0, 15_000 - (Date.now() - started))));
   }
-  await env.DB.prepare("INSERT OR REPLACE INTO kv (key, value, at) VALUES ('last_ingest', ?, ?)").bind(JSON.stringify(results.at(-1)), now()).run();
   await refreshWeer(env);
   await cleanup(env);
   // Hourly: downloads from App Store Connect (beheer).

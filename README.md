@@ -20,7 +20,7 @@ De herkenning van toestellen, de tekeningen en de ziekenhuizen/bases komen uit A
 
 - Elke minuut 4× (elke 15 s) adsb.lol voor heel Nederland, zelfde cirkel als A-Alerts. Weigert adsb.lol de Cloudflare-adressen, dan gaat het verzoek via de A-Alerts verkeer-service (`VERKEER_URL` / `VERKEER_TOKEN`).
 - Herkenning: `worker/src/aalerts/` (ongewijzigd uit A-Alerts) + `worker/src/fleet.js`.
-- Opstijgen/landen, vluchten en posities (30 dagen), "meerdere helikopters op één plek" (A-Alerts-regel: ≥2 heli's binnen 1,5 km, niet bij ziekenhuis of basis).
+- Opstijgen/landen en vluchten (48 uur; spoor en posities van api.a-alerts.nl), "meerdere helikopters op één plek" (A-Alerts-regel: ≥2 heli's binnen 1,5 km, niet bij ziekenhuis of basis).
 - Pushmeldingen met dezelfde APNs-sleutel als A-Alerts, topic `app.lrvdlinden.112HELI`; Live Activities via `…push-type.liveactivity`.
 - Landingsplek (“geland bij ziekenhuis X”, “terug op de basis”, “geland op locatie”), roepnaam gewijzigd, eigen zones (push als er iets boven je wijk/plaats vliegt, max. 1× per uur per toestel), status per toestel (lucht/basis/grond/uit beeld) en eigen helikoptergeluid `heli.wav` (zelfde als A-Alerts).
 - Weer dat vliegen beperkt: KNMI-codes uit de publieke A-Alerts-API (`/v1/waarschuwingen`, alleen lezen), zelfde regel als A-Alerts.

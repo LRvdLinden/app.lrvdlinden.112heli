@@ -18,7 +18,7 @@ MELDINGEN
 ALLES OVER EEN TOESTEL
 • Status: in de lucht, op de basis, op de grond of uit beeld
 • Het weer bij het toestel: wind, windstoten, zicht en bewolking
-• Alle vluchten van de afgelopen 30 dagen, met de landingsplek
+• Alle vluchten van de afgelopen 48 uur, met de landingsplek
 • Volg een toestel op je toegangsscherm met een Live Activity
 
 OP AL JE APPARATEN
