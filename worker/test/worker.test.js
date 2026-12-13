@@ -645,3 +645,12 @@ test("ingest writes D1 only when something changes (one state row per poll)", as
   // Same aircraft, still flying: only the state row is written, once per poll (rows changed, as D1 counts them).
   assert.equal(writes, 4);
 });
+
+test("first run takes over the old state table (no false takeoff)", async () => {
+  const env = { DB: d1() };
+  const t = Math.floor(Date.now() / 1000);
+  await env.DB.prepare("INSERT INTO state (hex, lat, lon, alt, airborne, seen_at, airborne_since, flight_id) VALUES ('484a1b', 52.3, 5.5, 900, 1, ?, ?, 7)").bind(t - 20, t - 600).run();
+  const r = await poll(env, [{ hex: "484A1B", r: "PH-LLN", flight: "LIFELN4", lat: 52.31, lon: 5.51, alt_baro: 900, gs: 100, track: 90, seen_pos: 0 }]);
+  assert.deepEqual(r.events, []);
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM flights").get().n, 0);
+});

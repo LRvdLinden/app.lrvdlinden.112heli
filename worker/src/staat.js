@@ -11,6 +11,15 @@ export async function loadStaat(env) {
   let data = null;
   try { data = row?.value ? JSON.parse(row.value) : null; } catch { data = null; }
   const map = new Map(Object.entries(data?.toestellen || {}));
+  // First run after the switch: take over the old state table once, so aircraft already in the air do not count as
+  // "just took off" (no false pushes, no double flights).
+  if (!row) {
+    const old = (await env.DB.prepare("SELECT * FROM state").all().catch(() => ({ results: [] }))).results || [];
+    for (const r of old) {
+      const { hex, pos_at, ...rest } = r;
+      map.set(hex, { ...rest, max_alt: null });
+    }
+  }
   return { map, last: data?.last ?? null, at: row?.at ?? null };
 }
 
