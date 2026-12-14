@@ -32,7 +32,7 @@ jobs:
                 at: new Date().toISOString(), apiOk: h.apiOk, feedOk: h.feedOk,
                 source: h.source, lastResult: result, total: l.aircraft?.length || 0,
                 fresh: fresh.length, airborne: fresh.filter(a => a.airborne).length,
-                byType: Object.fromEntries(["trauma","politie","kustwacht","defensie","kmar","regering","bijzonder"]
+                byType: Object.fromEntries(["trauma","politie","kustwacht","defensie","kmar","regering","bijzonder","navo","buitenland"]
                   .map(k => [k, fresh.filter(a => a.soort === k && a.airborne).length]))
               }));
               if (h.feedOk && h.source && !result?.error) { healthy = true; break; }

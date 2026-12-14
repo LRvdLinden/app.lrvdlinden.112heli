@@ -8,7 +8,7 @@ import { downloadsSummary } from "./asc.js";
 
 export const SOORT_NAMEN = {
   trauma: "Lifeliner", politie: "Politie", kustwacht: "Kustwacht", defensie: "Defensie",
-  kmar: "Marechaussee", regering: "Regering", bijzonder: "Bijzonder",
+  kmar: "Marechaussee", regering: "Regering", bijzonder: "Bijzonder", navo: "NAVO", buitenland: "Buitenlandse traumaheli",
 };
 const isSoort = (s) => SOORTEN.includes(s);
 

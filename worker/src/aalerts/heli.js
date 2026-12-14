@@ -74,6 +74,36 @@ export function identify(ac, learned = new Map()) {
   return null;
 }
 
+/**
+ * 112Heli: foreign trauma helicopters (soort "buitenland") that fly into the Netherlands: the German "Christoph"
+ * helicopters of ADAC Luftrettung (yellow, icoon trauma_geel) and DRF Luftrettung (red/white, icoon trauma_rood), and
+ * the Belgian MUG helicopters (icoon trauma_geel). A-Alerts (api.a-alerts.nl) is the main source; this is the reserve
+ * when 112Heli reads adsb.lol itself. The caller decides where they are shown (the Dutch box plus a margin).
+ * Returns { id, naam, soort: "buitenland", icoon, herkenning } or null.
+ */
+export function buitenland(ac) {
+  const cs = String(ac.flight || "").trim().toUpperCase();
+  const reg = String(ac.r || "").trim().toUpperCase();
+  const hex = String(ac.hex || "").trim().toLowerCase();
+  const owner = `${ac.ownOp || ""} ${ac.desc || ""}`;
+  const heli = HELI_TYPES.has(String(ac.t || "").toUpperCase()) || ["EC35", "EC45", "BK17", "B429", "A109"].includes(String(ac.t || "").toUpperCase()) || ac.category === "A7";
+  const icoon = /\bDRF\b/i.test(owner) ? "trauma_rood" : "trauma_geel";
+  // "CHX18" / "CHRISTOPH18": Christoph 18 (the ICAO telephony of the German air rescue is "Christoph").
+  const m = cs.match(/^(?:CHX|CHRISTOPH)([0-9]{1,3}|[A-Z][A-Z0-9]{0,5})$/);
+  if (m) {
+    const nr = /^\d+$/.test(m[1]) ? String(Number(m[1])) : m[1];
+    return { id: `christoph-${nr.toLowerCase()}`, naam: `Christoph ${nr}`, soort: "buitenland", icoon, herkenning: "callsign" };
+  }
+  if (heli && reg.startsWith("D-H") && /ADAC|DRF/i.test(owner)) {
+    const wie = /\bDRF\b/i.test(owner) ? "DRF Luftrettung" : "ADAC Luftrettung";
+    return { id: `buitenland-${hex || reg}`, naam: `${wie} ${reg}`, soort: "buitenland", icoon, herkenning: "operator" };
+  }
+  if (heli && reg.startsWith("OO-") && /\bMUG\b|SMUR|MEDICAL|HELIPORT|HEMS/i.test(owner)) {
+    return { id: `buitenland-${hex || reg}`, naam: `MUG-heli ${reg}`, soort: "buitenland", icoon: "trauma_geel", herkenning: "operator" };
+  }
+  return null;
+}
+
 /** Converts adsb.lol aircraft into the app's shape. */
 export function fromAdsb(list, now = Date.now(), learned = new Map()) {
   const out = new Map();

@@ -3,7 +3,7 @@
 //  - helicopters: Lifeliner 1–4 and police (Zulu), by callsign, registration, airframe or operator (aalerts/heli.js)
 //  - defence (Dutch only), coastguard, Marechaussee and PH-GOV, by airframe and type (aalerts/lucht.js)
 // This file adds the pure helpers 112Heli needs on top (no I/O, unit tested).
-import { identify } from "./aalerts/heli.js";
+import { identify, buitenland } from "./aalerts/heli.js";
 import { luchtSoort, kustwacht } from "./aalerts/lucht.js";
 import { plaatsBij } from "./aalerts/plaats.js";
 import locaties from "./aalerts/locaties.js";
@@ -13,16 +13,17 @@ const NL = { zuid: 50.7, noord: 53.7, west: 3.1, oost: 7.3 };
 export const inNL = (lat, lon) => lat >= NL.zuid && lat <= NL.noord && lon >= NL.west && lon <= NL.oost;
 
 /** The groups a user can switch on and off (pushmeldingen) – same names as the A-Alerts "soort". */
-export const SOORTEN = ["trauma", "politie", "kustwacht", "defensie", "kmar", "regering", "bijzonder", "navo"];
+export const SOORTEN = ["trauma", "politie", "kustwacht", "defensie", "kmar", "regering", "bijzonder", "navo", "buitenland"];
 
 /** Just for fun: Max Verstappen's Dassault Falcon 8X, by airframe address and registration. */
 const BIJZONDER = { "4867e6": { naam: "Max Verstappen", icoon: "verstappen", type: "FA8X" } };
 const BIJZONDER_REG = { "PH-UTL": "4867e6" };
-/** Switched on by default, like in A-Alerts ("Lifeliners en politiehelikopters staan standaard aan"). */
-export const STANDAARD_SOORTEN = ["trauma", "politie"];
+/** Switched on by default, like in A-Alerts ("Lifeliners en politiehelikopters staan standaard aan"); the foreign trauma
+ * helicopters (buitenland) count as trauma helicopters. */
+export const STANDAARD_SOORTEN = ["trauma", "politie", "buitenland"];
 
-const HELI_ICONEN = new Set(["heli", "kustwacht_aw189", "kustwacht_heli", "apache", "chinook", "cougar", "nh90"]);
-export const isHeli = (a) => a.soort === "trauma" || a.soort === "politie" || HELI_ICONEN.has(a.icoon);
+const HELI_ICONEN = new Set(["heli", "kustwacht_aw189", "kustwacht_heli", "apache", "chinook", "cougar", "nh90", "trauma_geel", "trauma_rood"]);
+export const isHeli = (a) => a.soort === "trauma" || a.soort === "politie" || a.soort === "buitenland" || HELI_ICONEN.has(a.icoon);
 
 /**
  * One adsb.lol record → { hex, key, naam, soort, icoon, basis, reg, callsign, type, herkenning } or null.
@@ -64,6 +65,10 @@ export function classify(ac, learnedHeli = new Map(), learnedLucht = new Map()) 
   // The government aircraft is followed all over the world (like Max), so it is recognised outside the Netherlands too.
   if (base.reg === "PH-GOV") return { ...base, key: hex, naam: "Regeringsvliegtuig PH-GOV", soort: "regering", icoon: "phgov", basis: null, herkenning: "registratie" };
   if (typeof ac.lat === "number" && typeof ac.lon === "number" && !inNL(ac.lat, ac.lon)) return null;
+  // Foreign trauma helicopters (German Christoph, Belgian MUG): only once they are in the Netherlands or close to the border
+  // (the box above). A-Alerts records with soort "buitenland" are passed on before this, wherever A-Alerts puts them.
+  const bl = buitenland(ac);
+  if (bl) return { ...base, key: bl.id, naam: bl.naam, soort: "buitenland", icoon: bl.icoon, basis: null, herkenning: bl.herkenning };
   const l = luchtSoort(ac, learnedLucht);
   if (l) return { ...base, key: hex, naam: l.naam, soort: l.soort, icoon: l.icoon, basis: null, herkenning: null };
   return null;
@@ -193,4 +198,5 @@ export function safeJSON(s, fallback) {
 export const SOORT_LABEL = {
   trauma: "Traumahelikopter", politie: "Politiehelikopter", kustwacht: "Kustwacht",
   defensie: "Defensie", kmar: "Koninklijke Marechaussee", regering: "Regering", bijzonder: "Privéjet",
+  navo: "NAVO", buitenland: "Buitenlandse traumaheli",
 };

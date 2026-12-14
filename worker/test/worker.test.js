@@ -654,3 +654,32 @@ test("first run takes over the old state table (no false takeoff)", async () => 
   assert.deepEqual(r.events, []);
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM flights").get().n, 0);
 });
+
+test("Buitenlandse traumaheli: uit A-Alerts (ook buiten de NL-box) en via de reserve alleen in of vlak bij Nederland", async () => {
+  const viaAA = fromAAlerts({ id: "lucht-3dd2a1", hex: "3dd2a1", soort: "buitenland", icoon: "trauma_rood", naam: "Christoph 8",
+    registratie: "D-HDRC", callsign: "CHX8", lat: 51.62, lon: 7.55, hoogte_ft: 1500, snelheid_kt: 120, op_grond: false,
+    gezien: new Date().toISOString() });
+  const a = classify(viaAA);
+  assert.equal(a.soort, "buitenland"); assert.equal(a.icoon, "trauma_rood"); assert.equal(a.naam, "Christoph 8");
+  const c = (ac) => { const r = classify({ seen_pos: 2, ...ac }); return r && `${r.soort}:${r.icoon}:${r.naam}`; };
+  assert.equal(c({ hex: "3dd111", flight: "CHX18", r: "D-HXBA", t: "EC35", ownOp: "ADAC Luftrettung", lat: 52.2, lon: 6.9 }),
+    "buitenland:trauma_geel:Christoph 18");
+  assert.equal(c({ hex: "3dd112", flight: "CHX08", t: "EC45", ownOp: "DRF Stiftung Luftrettung", lat: 51.9, lon: 6.1 }),
+    "buitenland:trauma_rood:Christoph 8");
+  assert.equal(c({ hex: "3dd113", r: "D-HDRA", t: "H145", ownOp: "DRF Luftrettung", lat: 51.5, lon: 6.0 }),
+    "buitenland:trauma_rood:DRF Luftrettung D-HDRA");
+  assert.equal(c({ hex: "44a001", r: "OO-NHM", t: "EC35", ownOp: "Centre Medical Heliporte", lat: 51.3, lon: 4.6 }),
+    "buitenland:trauma_geel:MUG-heli OO-NHM");
+  // Further into Germany: not via the reserve (only A-Alerts decides that).
+  assert.equal(c({ hex: "3dd111", flight: "CHX18", t: "EC35", lat: 51.4, lon: 7.9 }), null);
+  // A German helicopter of another operator is not a trauma helicopter.
+  assert.equal(c({ hex: "3dd114", r: "D-HABC", t: "EC35", ownOp: "Bundespolizei", lat: 52.2, lon: 6.9 }), null);
+});
+
+test("Buitenland: standaard aan, telt als helikopter en zit in de soorten", async () => {
+  const { SOORTEN, STANDAARD_SOORTEN, isHeli } = await import("../src/fleet.js");
+  assert.ok(SOORTEN.includes("buitenland"));
+  assert.ok(STANDAARD_SOORTEN.includes("buitenland"));
+  assert.equal(isHeli({ soort: "buitenland", icoon: "trauma_geel" }), true);
+  assert.equal(isHeli({ soort: "defensie", icoon: "trauma_rood" }), true);
+});

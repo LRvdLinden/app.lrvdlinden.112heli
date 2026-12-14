@@ -49,7 +49,7 @@ jobs:
                 console.log("LIVE", JSON.stringify({ status: r.status, updated: body.updated,
                   total: items.length, airborne: items.filter(a => a.airborne).length,
                   fresh: items.filter(a => a.seen && Date.now() / 1000 - a.seen <= 120).length,
-                  byType: Object.fromEntries(["trauma","politie","kustwacht","defensie","kmar","regering","bijzonder"]
+                  byType: Object.fromEntries(["trauma","politie","kustwacht","defensie","kmar","regering","bijzonder","navo","buitenland"]
                     .map(k => [k, items.filter(a => a.soort === k && a.airborne).length])) }));
               }
             } catch (e) { console.error(path, e.message); }
