@@ -10,7 +10,7 @@ import re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, "web")
 SITE = "https://112heli.lrvdlinden.app"
-V = "12"  # cache-buster for css/js
+V = "13"  # cache-buster for css/js
 
 
 def soorten_woord():
@@ -35,7 +35,7 @@ OG = {  # page -> og image (NL), alt text
     "kaart": ("kaart", "Live kaart van 112Heli met de Lifeliner, de Zulu en de Kustwacht"),
     "toestellen": ("toestellen", "Alle toestellen van 112Heli op een rij"),
 }
-LASTMOD = "2026-11-14"  # change only when page content really changes
+LASTMOD = "2026-12-14"  # change only when page content really changes
 SITEMAP = ["/", "/toestellen/", "/support/", "/privacy/"]
 ORG = {"@type": "Organization", "@id": "https://lrvdlinden.app/#org", "name": "LRvdLinden", "url": "https://lrvdlinden.app",
        "sameAs": ["https://github.com/LRvdLinden"]}
@@ -117,7 +117,7 @@ FOOTER = f"""<footer>
     <div class="foot">
       <div>
         <a class="brand" href="/"><img src="/assets/img/app-icon.png" alt="" width="34" height="34">112Heli</a>
-        <p class="muted" style="margin-top:12px;max-width:30em">Alles wat vliegt voor de hulpdiensten, live: Lifeliners, politiehelikopters, Kustwacht, Defensie, Marechaussee en PH-GOV.</p>
+        <p class="muted" style="margin-top:12px;max-width:30em">Alles wat vliegt voor de hulpdiensten, live: Lifeliners, buitenlandse traumaheli's, politiehelikopters, Kustwacht, Defensie, Marechaussee en PH-GOV.</p>
         <nav aria-label="Voettekst">
           <a href="/toestellen/">Toestellen</a><a href="/support/">Hulp</a><a href="/privacy/">Privacy</a>
         </nav>
@@ -272,7 +272,7 @@ home = f"""<main>
     <div class="center">
       <span class="eyebrow reveal">Alles wat vliegt</span>
       <h2 class="reveal">{SOORTEN_WOORD} soorten, elk met een eigen tekening</h2>
-      <p class="lead reveal">Van Lifeliner tot Chinook, van Kustwacht tot het regeringsvliegtuig en van de C-390 tot de NAVO AWACS. Bij Defensie alleen Nederlandse toestellen, die je net als PH-GOV en Max overal ter wereld ziet.</p>
+      <p class="lead reveal">Van Lifeliner tot Chinook, van Kustwacht tot het regeringsvliegtuig en van de C-390 tot de NAVO AWACS. De Duitse en Belgische traumaheli's zie je zodra ze Nederland in vliegen. Bij Defensie alleen Nederlandse toestellen, die je net als PH-GOV en Max overal ter wereld ziet.</p>
     </div>
     <div class="gallery" id="gallery"></div>
   </div>
@@ -304,7 +304,7 @@ home = f"""<main>
 </main>
 """
 
-HOME_DESC = "Zie live waar de Lifeliner, de politiehelikopter (Zulu), de Kustwacht en Defensie vliegen. In de app een melding bij opstijgen en de landingsplek."
+HOME_DESC = "Zie live waar de Lifeliner, de politiehelikopter (Zulu), buitenlandse traumaheli's, de Kustwacht en Defensie vliegen. In de app een melding bij opstijgen en de landingsplek."
 page("/", "Lifeliner en politiehelikopter live op de kaart | 112Heli", HOME_DESC,
      "home", home, "home.js", extra_head=ld(
         {"@type": "WebSite", "@id": SITE + "/#website", "name": "112Heli", "url": SITE + "/", "inLanguage": "nl", "publisher": {"@id": ORG["@id"]}},
@@ -345,7 +345,7 @@ toestellen = """<main class="page"><div class="wrap">
 </div></main>
 """
 page("/toestellen/", "Toestellen: Lifeliner, Zulu, Kustwacht | 112Heli",
-     "Alle hulpdiensttoestellen live: in de lucht, op de basis of uit beeld. Met uitleg over Lifeliner, Zulu, Kustwacht, Chinook, F-35 en meer.",
+     "Alle hulpdiensttoestellen live: in de lucht, op de basis of uit beeld. Met uitleg over Lifeliner, Zulu, Christoph, Kustwacht, Chinook, F-35 en meer.",
      "toestellen", toestellen, "toestellen.js", og="toestellen", extra_head=ld(crumbs("Toestellen", "/toestellen/")))
 
 # ------------------------------------------------------------------ one aircraft

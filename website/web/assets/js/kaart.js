@@ -1,6 +1,6 @@
 // Live kaart met Apple Kaarten: alle toestellen, filter per soort, route van het gekozen toestel.
 import { initChrome, fetchLive, fetchTrack, soort, SOORT, drawing, esc, placeText, alt, speed, heading, age, ageOf, isOld, STATUS, statusOf, filter,
-  loadMapKit, NL_REGION, markerElement } from "./core.js?v=12";
+  loadMapKit, NL_REGION, markerElement } from "./core.js?v=13";
 
 initChrome();
 
@@ -12,9 +12,10 @@ const params = new URLSearchParams(location.search);
 
 let aircraft = [], incidents = [], weer = null;
 let selected = params.get("hex");
-const shown = new Set(JSON.parse(localStorage.getItem?.("heli.lagen") || "null") || ["trauma", "politie", "kustwacht", "kmar", "regering", "bijzonder", "defensie", "navo"]);
+const shown = new Set(JSON.parse(localStorage.getItem?.("heli.lagen") || "null") || ["trauma", "politie", "kustwacht", "kmar", "regering", "bijzonder", "defensie", "navo", "buitenland"]);
 // The NATO AWACS layer is new: switch it on once for visitors who saved their layers before it existed.
 try { if (!localStorage.getItem("heli.lagen.navo")) { shown.add("navo"); localStorage.setItem("heli.lagen.navo", "1"); } } catch {}
+try { if (!localStorage.getItem("heli.lagen.buitenland")) { shown.add("buitenland"); localStorage.setItem("heli.lagen.buitenland", "1"); } } catch {}
 
 chipsEl.innerHTML = filter.chips() +
   Object.entries(SOORT).map(([k, s]) =>

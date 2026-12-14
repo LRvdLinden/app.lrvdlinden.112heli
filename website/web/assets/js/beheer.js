@@ -1,9 +1,9 @@
 // 112Heli web-beheer: status, toestellen, meldingen van gebruikers en eigen pushberichten.
 // Zelfde functies en inlog als LRbeheer → 112Heli. De sessie (30 dagen) staat alleen in deze browser.
-import { API, initChrome } from "./core.js?v=12";
+import { API, initChrome } from "./core.js?v=13";
 
 const KEY = "112heli.beheer";
-const SOORTEN = { trauma: "Lifeliner", politie: "Politie", kustwacht: "Kustwacht", defensie: "Defensie", kmar: "Marechaussee", regering: "Regering", navo: "NAVO", bijzonder: "Bijzonder" };
+const SOORTEN = { trauma: "Lifeliner", politie: "Politie", kustwacht: "Kustwacht", defensie: "Defensie", kmar: "Marechaussee", regering: "Regering", navo: "NAVO", buitenland: "Buitenland", bijzonder: "Bijzonder" };
 const PLATFORM = { ios: "iPhone", ipados: "iPad", macos: "Mac", tvos: "Apple TV" };
 const root = document.getElementById("beheer");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

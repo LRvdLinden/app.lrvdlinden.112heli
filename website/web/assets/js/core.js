@@ -25,6 +25,7 @@ export const SOORT = {
   regering: { naam: "Regering", kort: "Regering", kleur: "#7d9148" },
   bijzonder: { naam: "Privéjet", kort: "Max Verstappen", kleur: "#ff6600" },
   navo: { naam: "NAVO", kort: "NAVO", kleur: "#1e3a6e" },
+  buitenland: { naam: "Buitenlandse traumaheli", kort: "Buitenland", kleur: "#9333ea" },
 };
 export const soort = (a) => SOORT[a?.soort] || SOORT.defensie;
 
@@ -36,6 +37,10 @@ export const TYPES = [
     tekst: "De helikopter van de Luchtvaartpolitie: zoekt vermiste personen en verdachten, vaak met een warmtebeeldcamera." },
   { id: "politie_aw139", titel: "Zulu", sub: "Politiehelikopter · AW139", img: "heli_politie_aw139", soort: "politie",
     tekst: "De grotere politiehelikopter, voor meer mensen en materiaal, zoals een arrestatieteam." },
+  { id: "trauma_geel", titel: "Christoph (ADAC)", sub: "Buitenlandse traumaheli · geel", img: "lucht_trauma_geel", soort: "buitenland",
+    tekst: "De gele traumahelikopters van ADAC Luftrettung uit Duitsland, en de Belgische MUG-heli. Je ziet ze zodra ze Nederland in vliegen, vaak in de grensstreek." },
+  { id: "trauma_rood", titel: "Christoph (DRF)", sub: "Buitenlandse traumaheli · rood", img: "lucht_trauma_rood", soort: "buitenland",
+    tekst: "De rood-witte traumahelikopters van DRF Luftrettung uit Duitsland. Ook zij helpen soms bij een ongeval in Nederland, dicht bij de grens." },
   { id: "kustwacht_aw189", titel: "Kustwacht helikopter", sub: "AW189 · SAR", img: "lucht_kustwacht_aw189", soort: "kustwacht",
     tekst: "Opsporing en redding op zee en langs de kust, vanaf Den Helder en Midden-Zeeland." },
   { id: "kustwacht_dash8", titel: "Kustwacht vliegtuig", sub: "Dash 8", img: "lucht_kustwacht_dash8", soort: "kustwacht",
@@ -84,6 +89,7 @@ export const TYPES = [
 
 const AW139 = new Set(["zulu24", "zulu25", "zulu26"]);
 export function drawing(a) {
+  if (a.soort === "buitenland") return `/assets/img/lucht_${a.icoon === "trauma_rood" ? "trauma_rood" : "trauma_geel"}.webp`;
   if (a.icoon) return `/assets/img/lucht_${a.icoon}.webp`;
   if (a.soort === "trauma") return "/assets/img/heli_lifeliner_ec135.webp";
   if ((a.type || "").toUpperCase() === "A139" || AW139.has(a.key)) return "/assets/img/heli_politie_aw139.webp";
@@ -92,8 +98,8 @@ export function drawing(a) {
 
 export const STATUS = { lucht: "In de lucht", basis: "Op de basis", grond: "Op de grond", uit_beeld: "Uit beeld" };
 /** Helicopter (Lifeliner, Zulu, Coastguard and Defence helicopters) or aeroplane – same split as the app. */
-const HELI_ICONEN = new Set(["heli", "kustwacht_aw189", "kustwacht_heli", "apache", "chinook", "cougar", "nh90"]);
-export const isHeli = (a) => a.soort === "trauma" || a.soort === "politie" || HELI_ICONEN.has(a.icoon);
+const HELI_ICONEN = new Set(["heli", "kustwacht_aw189", "kustwacht_heli", "apache", "chinook", "cougar", "nh90", "trauma_geel", "trauma_rood"]);
+export const isHeli = (a) => a.soort === "trauma" || a.soort === "politie" || a.soort === "buitenland" || HELI_ICONEN.has(a.icoon);
 export const isOnline = (a) => a.airborne && (a.status || "lucht") !== "uit_beeld";
 
 /** "Wat wil je zien": helicopters, aeroplanes and offline aircraft, kept in this browser (map and list). */
