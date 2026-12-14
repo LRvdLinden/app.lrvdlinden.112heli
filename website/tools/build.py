@@ -331,6 +331,54 @@ page("/kaart/", "Live kaart van alle hulpdiensthelikopters | 112Heli",
      "kaart", kaart, "kaart.js", footer=False, og="kaart", extra_head=ld(crumbs("Live kaart", "/kaart/")))
 
 # ------------------------------------------------------------------ aircraft list
+# The fleet that 112Heli recognises, kept in line with api.a-alerts.nl (web/_core/aa/lucht.php in the A-Alerts API) and
+# worker/src/aalerts/. Per group: (anchor, title, colour, drawing, intro, [(name, detail)]).
+VLOOT = [
+    ("vloot-lifeliner", "Lifeliners en Medic", "#9333ea", "heli_lifeliner_ec135",
+     "De traumahelikopters van ANWB Medical Air Assistance. De toestellen wisselen tussen de bases; zonder Lifeliner-roepnaam zie je ze als \u201cLifeliner PH-\u2026\u201d.",
+     [("Lifeliner 1", "Amsterdam"), ("Lifeliner 2", "Rotterdam"), ("Lifeliner 3", "Volkel"), ("Lifeliner 4", "Groningen"),
+      ("Medic 01", "Leeuwarden \u00b7 PH-OOP, PH-HOW"),
+      ("Registraties", "PH-DOC, PH-UMC, PH-TTR, PH-LLN, PH-HVB, PH-HLP, PH-HIP, PH-ELP, PH-EMS, PH-MAA")]),
+    ("vloot-politie", "Politie (Zulu)", "#3f74d8", "heli_politie_ec135",
+     "De helikopters van de Luchtvaartpolitie, herkend op roepnaam (ZXP) en registratie.",
+     [("Zulu 01 t/m 06", "EC135 \u00b7 PH-PXA t/m PH-PXF"), ("Zulu 24, 25 en 26", "AW139 \u00b7 PH-PXX, PH-PXY, PH-PXZ")]),
+    ("vloot-buitenland", "Buitenlandse traumaheli\u2019s", "#9333ea", "lucht_trauma_geel",
+     "Duitse Christoph-helikopters en Belgische MUG-heli\u2019s. Je ziet ze zodra ze Nederland in vliegen of vlak bij de grens zijn.",
+     [("Christoph (ADAC, geel)", "ADAC Luftrettung en de oranje helikopters van de Duitse civiele bescherming \u00b7 o.a. D-HYA\u2026, D-HXA\u2026, D-HXB\u2026, D-HXC\u2026, D-HZS\u2026 en ruim veertig losse registraties"),
+      ("Christoph (DRF, rood)", "DRF Luftrettung en Johanniter \u00b7 o.a. D-HDR\u2026, D-HDS\u2026, D-HXF\u2026, D-HJL\u2026, D-HAID, D-HDER, D-HDDN, D-HDPP, D-HBMS, D-HFLG"),
+      ("MUG Brugge", "EC135 \u00b7 F-GSMU, F-GMTU, F-GMHC"), ("MUG Bra-sur-Lienne", "H145 \u00b7 F-HBRA"),
+      ("Roepnaam", "CHX18 wordt \u201cChristoph 18\u201d")]),
+    ("vloot-kustwacht", "Kustwacht", "#0891b2", "lucht_kustwacht_aw189",
+     "Herkend op registratie en op de roepnaam NCG, ook boven de Noordzee.",
+     [("Dash 8", "PH-CGD, PH-CGE (C-FCGE), C-GCFK, PH-CGA, PH-CGB"), ("AW189 (SAR)", "PH-NCG, PH-SAR, PH-RSQ, PH-BSR")]),
+    ("vloot-defensie", "Defensie", "#7d9148", "lucht_chinook",
+     "Alleen Nederlandse militaire toestellen, herkend op hun vaste adres, type en registratie. Ook de Belgische SAR-NH90 RN-01.",
+     [("Chinook", "D-\u2026"), ("Apache", "Q-\u2026"), ("NH90", "N-\u2026"), ("Cougar", "S-\u2026"), ("Caracal", "H225M"),
+      ("F-35", "F-\u2026, met eigen staartnummer"), ("F-16", "J-\u2026"), ("Hercules en C-390", "G-\u2026"), ("Pilatus PC-7", "L-\u2026"),
+      ("MQ-9 Reaper", "Leeuwarden"), ("Gulfstream G650", "V-\u2026"), ("SAR RN-01", "Belgische NH90")]),
+    ("vloot-navo", "NAVO", "#1e3a6e", "lucht_awacs",
+     "NAVO-toestellen waar Nederland aan meedoet, overal ter wereld te volgen.",
+     [("AWACS (E-3A)", "Geilenkirchen \u00b7 LX-N\u2026"), ("MMF-tanker (A330 MRTT)", "Eindhoven \u00b7 T-054 t/m T-063"),
+      ("C-17 (SAC)", "P\u00e1pa"), ("RQ-4D Phoenix (AGS)", "Sigonella")]),
+    ("vloot-overig", "Marechaussee, regering en Max", "#ff6600", "lucht_phgov",
+     "",
+     [("Koninklijke Marechaussee", "D-IAMT, D-IBMT"), ("Regeringsvliegtuig", "PH-GOV, overal ter wereld"),
+      ("Max Verstappen", "PH-UTL, overal ter wereld")]),
+]
+
+
+def vloot_html():
+    uit = []
+    for anker, titel, kleur, img, intro, regels in VLOOT:
+        rijen = "".join(f"<li><b>{n}</b><span>{d}</span></li>" for n, d in regels)
+        p = f'<p class="muted">{intro}</p>' if intro else ""
+        uit.append(f"""    <section class="vloot-groep" id="{anker}" style="--c:{kleur}">
+      <div class="vloot-kop"><img src="/assets/img/{img}.webp" alt="" loading="lazy"><h3>{titel}</h3></div>
+      {p}<ul>{rijen}</ul>
+    </section>""")
+    return "\n".join(uit)
+
+
 toestellen = """<main class="page"><div class="wrap">
   <span class="eyebrow">Toestellen</span>
   <h1>Alle toestellen, live</h1>
@@ -340,8 +388,13 @@ toestellen = """<main class="page"><div class="wrap">
   <h2 id="soorten" style="margin-top:80px">Alles wat vliegt</h2>
   <p class="lead">Wie het zijn en wat ze doen.</p>
   <div class="gallery" id="types"></div>
+  <h2 id="vloot" style="margin-top:80px">De vloot</h2>
+  <p class="lead">Welke toestellen 112Heli herkent, op roepnaam, registratie of vast adres.</p>
+  <div class="vloot">
+""" + vloot_html() + """
+  </div>
   <h2 style="margin-top:70px;font-size:1.5rem">Hoe herkent 112Heli een toestel?</h2>
-  <p class="muted prose">Elk toestel zendt een vast adres uit dat nooit verandert. Daaraan, aan de registratie en aan het type herkennen we het, ook als de roepnaam per vlucht anders is. Bij Defensie tonen we alleen Nederlandse toestellen. Een toestel dat zijn positie niet uitzendt, staat niet op de kaart.</p>
+  <p class="muted prose">Elk toestel zendt een vast adres uit dat nooit verandert. Daaraan, aan de registratie en aan het type herkennen we het, ook als de roepnaam per vlucht anders is. Bij Defensie tonen we alleen Nederlandse toestellen; buitenlandse traumaheli\u2019s zodra ze Nederland in vliegen. Een toestel dat zijn positie niet uitzendt, staat niet op de kaart.</p>
 </div></main>
 """
 page("/toestellen/", "Toestellen: Lifeliner, Zulu, Kustwacht | 112Heli",

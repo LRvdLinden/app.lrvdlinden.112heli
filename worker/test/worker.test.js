@@ -664,12 +664,12 @@ test("Buitenlandse traumaheli: uit A-Alerts (ook buiten de NL-box) en via de res
   const c = (ac) => { const r = classify({ seen_pos: 2, ...ac }); return r && `${r.soort}:${r.icoon}:${r.naam}`; };
   assert.equal(c({ hex: "3dd111", flight: "CHX18", r: "D-HXBA", t: "EC35", ownOp: "ADAC Luftrettung", lat: 52.2, lon: 6.9 }),
     "buitenland:trauma_geel:Christoph 18");
-  assert.equal(c({ hex: "3dd112", flight: "CHX08", t: "EC45", ownOp: "DRF Stiftung Luftrettung", lat: 51.9, lon: 6.1 }),
+  assert.equal(c({ hex: "3dd112", flight: "CHX08", r: "D-HDRC", t: "EC45", ownOp: "DRF Stiftung Luftrettung", lat: 51.9, lon: 6.1 }),
     "buitenland:trauma_rood:Christoph 8");
   assert.equal(c({ hex: "3dd113", r: "D-HDRA", t: "H145", ownOp: "DRF Luftrettung", lat: 51.5, lon: 6.0 }),
-    "buitenland:trauma_rood:DRF Luftrettung D-HDRA");
-  assert.equal(c({ hex: "44a001", r: "OO-NHM", t: "EC35", ownOp: "Centre Medical Heliporte", lat: 51.3, lon: 4.6 }),
-    "buitenland:trauma_geel:MUG-heli OO-NHM");
+    "buitenland:trauma_rood:D-HDRA");
+  assert.equal(c({ hex: "39a001", r: "F-GSMU", t: "EC35", lat: 51.3, lon: 3.5 }), "buitenland:trauma_geel:MUG Brugge");
+  assert.equal(c({ hex: "3dd115", r: "D-HYAM", t: "H145", lat: 50.9, lon: 6.0 }), "buitenland:trauma_geel:D-HYAM");
   // Further into Germany: not via the reserve (only A-Alerts decides that).
   assert.equal(c({ hex: "3dd111", flight: "CHX18", t: "EC35", lat: 51.4, lon: 7.9 }), null);
   // A German helicopter of another operator is not a trauma helicopter.
@@ -682,4 +682,12 @@ test("Buitenland: standaard aan, telt als helikopter en zit in de soorten", asyn
   assert.ok(STANDAARD_SOORTEN.includes("buitenland"));
   assert.equal(isHeli({ soort: "buitenland", icoon: "trauma_geel" }), true);
   assert.equal(isHeli({ soort: "defensie", icoon: "trauma_rood" }), true);
+});
+
+test("Aangevulde vloot via de reserve: Lifeliner-registraties, Medic 01 PH-HOW, Kustwacht C-GCFK/PH-CGA", () => {
+  const c = (ac) => { const r = classify({ seen_pos: 2, lat: 52.3, lon: 5.5, ...ac }); return r && `${r.soort}:${r.naam}`; };
+  assert.equal(c({ hex: "484c01", r: "PH-HLP", t: "EC35" }), "trauma:Lifeliner PH-HLP");
+  assert.equal(c({ hex: "484c02", r: "PH-HOW", t: "EC35" }), "trauma:Medic 01");
+  assert.equal(c({ hex: "c0aaaa", r: "C-GCFK", t: "DH8C" }), "kustwacht:Kustwacht C-GCFK");
+  assert.equal(c({ hex: "484c03", r: "PH-CGA", t: "DH8C" }), "kustwacht:Kustwacht PH-CGA");
 });

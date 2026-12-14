@@ -21,14 +21,15 @@ const TYPES = {
  * first sighting the airframe (hex) is remembered as well.
  */
 const KUSTWACHT = {
-  "PH-CGD": "kustwacht_dash8", "PH-CGE": "kustwacht_dash8",
+  "PH-CGD": "kustwacht_dash8", "PH-CGE": "kustwacht_dash8", "C-FCGE": "kustwacht_dash8", "C-GCFK": "kustwacht_dash8",
+  "PH-CGA": "kustwacht_dash8", "PH-CGB": "kustwacht_dash8",
   "PH-NCG": "kustwacht_aw189", "PH-SAR": "kustwacht_aw189", "PH-RSQ": "kustwacht_aw189", "PH-BSR": "kustwacht_aw189",
 };
 /**
  * 112Heli: airframes whose transponder carries another registration in the database (the Coastguard Dash 8 PH-CGE
  * sends Canadian address c005e9, listed there as C-FCGE).
  */
-const KUSTWACHT_HEX = { c005e9: "PH-CGE" };
+const KUSTWACHT_HEX = { c005e9: "PH-CGE", "486449": "PH-SAR", "48644b": "PH-NCG" };
 
 /**
  * 112Heli: the Coastguard by registration, airframe address or callsign (NCG01 …), also above the North Sea outside the

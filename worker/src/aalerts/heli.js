@@ -11,7 +11,7 @@ export const HELIS = [
   { id: "lifeliner3", naam: "Lifeliner 3", soort: "trauma", basis: "Volkel", callsigns: ["LIFELN3", "LIFELN03"] },
   { id: "lifeliner4", naam: "Lifeliner 4", soort: "trauma", basis: "Groningen", callsigns: ["LIFELN4", "LIFELN04"] },
   // 112Heli: medical helicopter Medic 01 – same drawing as the Lifeliner, but not a Lifeliner.
-  { id: "medic01", naam: "Medic 01", soort: "trauma", callsigns: ["MEDIC01", "MEDIC1"] },
+  { id: "medic01", naam: "Medic 01", soort: "trauma", basis: "Leeuwarden", callsigns: ["MEDIC01", "MEDIC1"], regs: ["PH-OOP", "PH-HOW"] },
   { id: "zulu01", naam: "Zulu 01", soort: "politie", callsigns: ["ZXP01"], regs: ["PH-PXA"] },
   { id: "zulu02", naam: "Zulu 02", soort: "politie", callsigns: ["ZXP02"], regs: ["PH-PXB"] },
   { id: "zulu03", naam: "Zulu 03", soort: "politie", callsigns: ["ZXP03"], regs: ["PH-PXC"] },
@@ -29,6 +29,19 @@ const TTL = 12_000;
 let memo = null;
 
 const HELI_TYPES = new Set(["EC35", "EC45", "A139", "H135", "H145", "EC30", "A169", "H160"]);
+// The trauma helicopters of ANWB Medical Air Assistance (Lifeliners and reserves), same list as api.a-alerts.nl. They rotate
+// between the bases, so without a Lifeliner callsign the helicopter is shown as "Lifeliner PH-…".
+export const LIFELINER_REGS = ["PH-DOC", "PH-UMC", "PH-TTR", "PH-LLN", "PH-HVB", "PH-HLP", "PH-HIP", "PH-ELP", "PH-EMS", "PH-MAA"];
+// Foreign trauma helicopters, same lists as api.a-alerts.nl: red/white (DRF Luftrettung, Johanniter) and yellow (ADAC
+// Luftrettung, the federal civil-protection helicopters and the Belgian MUG, French-registered).
+export const BUITENLAND_ROOD_REGS = ["D-HAID", "D-HDER", "D-HDDN", "D-HDPP", "D-HBMS", "D-HFLG"];
+const BUITENLAND_ROOD_RE = /^D-H(?:XF|DR|DS|JL)[A-Z]$/;
+export const BUITENLAND_GEEL_REGS = ["D-HBAY", "D-HBKK", "D-HBLN", "D-HBYA", "D-HBYF", "D-HBYH", "D-HDAC", "D-HDEC", "D-HDMA", "D-HDOM", "D-HDPS",
+  "D-HEMS", "D-HFJD", "D-HGWD", "D-HGYN", "D-HHBG", "D-HHIT", "D-HHTS", "D-HJMD", "D-HKUE", "D-HLCK", "D-HLDM", "D-HLFR", "D-HLGB", "D-HLIR",
+  "D-HLRG", "D-HOEM", "D-HOFF", "D-HOPI", "D-HPMM", "D-HRAC", "D-HRTJ", "D-HSAN", "D-HSFB", "D-HSHP", "D-HSMA", "D-HSWG", "D-HUTH", "D-HWFH",
+  "D-HWVS", "D-HVBH", "D-HVBJ", "D-HVBO"];
+const BUITENLAND_GEEL_RE = /^D-H(?:YA|XA|XB|XC|ZS)[A-Z]$/;
+export const MUG = { "F-GSMU": "MUG Brugge", "F-GMTU": "MUG Brugge", "F-GMHC": "MUG Brugge", "F-HBRA": "MUG Bra-sur-Lienne" };
 const byId = (id) => HELIS.find((h) => h.id === id) || null;
 
 /**
@@ -63,6 +76,9 @@ export function identify(ac, learned = new Map()) {
 
   const owner = `${ac.ownOp || ""} ${ac.desc || ""}`;
   const isHeli = HELI_TYPES.has(String(ac.t || "").toUpperCase()) || ac.category === "A7";
+  if (isHeli && LIFELINER_REGS.includes(reg)) {
+    return { id: `trauma-${hex || reg}`, naam: `Lifeliner ${reg}`, soort: "trauma", callsigns: [], herkenning: "registratie" };
+  }
   if (isHeli && reg.startsWith("PH-")) {
     if (/ANWB|MEDICAL AIR|LIFELINER|TRAUMA/i.test(owner)) {
       return { id: `trauma-${hex || reg}`, naam: `Traumaheli ${reg}`, soort: "trauma", callsigns: [], herkenning: "operator" };
@@ -86,22 +102,23 @@ export function buitenland(ac) {
   const reg = String(ac.r || "").trim().toUpperCase();
   const hex = String(ac.hex || "").trim().toLowerCase();
   const owner = `${ac.ownOp || ""} ${ac.desc || ""}`;
-  const heli = HELI_TYPES.has(String(ac.t || "").toUpperCase()) || ["EC35", "EC45", "BK17", "B429", "A109"].includes(String(ac.t || "").toUpperCase()) || ac.category === "A7";
-  const icoon = /\bDRF\b/i.test(owner) ? "trauma_rood" : "trauma_geel";
+  const type = String(ac.t || "").toUpperCase();
+  const heli = HELI_TYPES.has(type) || ["BK17", "EC55", "S365", "AS65"].includes(type) || ac.category === "A7";
+  let icoon = null, naam = null, herkenning = "registratie";
+  if (BUITENLAND_ROOD_REGS.includes(reg) || BUITENLAND_ROOD_RE.test(reg)) icoon = "trauma_rood";
+  else if (BUITENLAND_GEEL_REGS.includes(reg) || BUITENLAND_GEEL_RE.test(reg)) icoon = "trauma_geel";
+  else if (MUG[reg]) { icoon = "trauma_geel"; naam = MUG[reg]; }
+  else if (heli && reg.startsWith("D-H") && /\bDRF\b|JOHANNITER/i.test(owner)) { icoon = "trauma_rood"; herkenning = "operator"; }
+  else if (heli && reg.startsWith("D-H") && /ADAC|LUFTRETTUNG|BUNDESMINISTERIUM DES INNERN/i.test(owner)) { icoon = "trauma_geel"; herkenning = "operator"; }
   // "CHX18" / "CHRISTOPH18": Christoph 18 (the ICAO telephony of the German air rescue is "Christoph").
-  const m = cs.match(/^(?:CHX|CHRISTOPH)([0-9]{1,3}|[A-Z][A-Z0-9]{0,5})$/);
+  const m = cs.match(/^(?:CHX|CHRISTOPH)0*(\d{1,3})$/);
   if (m) {
-    const nr = /^\d+$/.test(m[1]) ? String(Number(m[1])) : m[1];
-    return { id: `christoph-${nr.toLowerCase()}`, naam: `Christoph ${nr}`, soort: "buitenland", icoon, herkenning: "callsign" };
+    naam = `Christoph ${m[1]}`; herkenning = "callsign";
+    icoon ??= reg.startsWith("D-H") && /\bDRF\b|JOHANNITER/i.test(owner) ? "trauma_rood" : "trauma_geel";
   }
-  if (heli && reg.startsWith("D-H") && /ADAC|DRF/i.test(owner)) {
-    const wie = /\bDRF\b/i.test(owner) ? "DRF Luftrettung" : "ADAC Luftrettung";
-    return { id: `buitenland-${hex || reg}`, naam: `${wie} ${reg}`, soort: "buitenland", icoon, herkenning: "operator" };
-  }
-  if (heli && reg.startsWith("OO-") && /\bMUG\b|SMUR|MEDICAL|HELIPORT|HEMS/i.test(owner)) {
-    return { id: `buitenland-${hex || reg}`, naam: `MUG-heli ${reg}`, soort: "buitenland", icoon: "trauma_geel", herkenning: "operator" };
-  }
-  return null;
+  if (!icoon) return null;
+  naam ||= reg || cs || hex.toUpperCase();
+  return { id: `buitenland-${hex || reg.replace("-", "").toLowerCase()}`, naam, soort: "buitenland", icoon, herkenning };
 }
 
 /** Converts adsb.lol aircraft into the app's shape. */
