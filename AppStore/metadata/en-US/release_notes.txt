@@ -1,1 +1,9 @@
-First version of 112Heli: everything that flies for the emergency services, live on the map, with take-off alerts, your own zones, 30 days of history, widgets and Live Activities.
+We update 112Heli regularly to keep it fast, stable and reliable.
+
+New: foreign air ambulances
+- The German Christoph helicopters of ADAC (yellow) and DRF (red) and the Belgian MUG helicopters appear on the map as soon as they fly into the Netherlands.
+- Two new drawings: Christoph yellow and Christoph red.
+- Their own group under Settings › take-off alerts, on by default.
+- More Defence, Coastguard, Lifeliner and Medic aircraft are recognised.
+
+Happy with 112Heli? Please leave a rating in the App Store, it helps a lot. Questions or tips? Find us under Settings › Support.

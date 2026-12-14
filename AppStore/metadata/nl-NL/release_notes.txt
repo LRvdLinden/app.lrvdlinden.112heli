@@ -1,1 +1,9 @@
-Eerste versie van 112Heli: alles wat vliegt voor de hulpdiensten, live op de kaart, met meldingen bij opstijgen, eigen zones, historie van 30 dagen, widgets en Live Activities.
+We werken 112Heli regelmatig bij, zodat de app snel, stabiel en betrouwbaar blijft.
+
+Nieuw: buitenlandse traumaheli's
+- De Duitse Christoph-helikopters van ADAC (geel) en DRF (rood) en de Belgische MUG-heli's staan op de kaart zodra ze Nederland in vliegen.
+- Twee nieuwe tekeningen: Christoph geel en Christoph rood.
+- Een eigen soort bij Instellingen › Opstijgen melden, standaard aan.
+- Meer toestellen van Defensie, de Kustwacht, de Lifeliners en Medic worden herkend.
+
+Tevreden over 112Heli? Laat een beoordeling achter in de App Store, dat helpt ons enorm. Vragen of tips? Je vindt ons via Instellingen › Support en contact.

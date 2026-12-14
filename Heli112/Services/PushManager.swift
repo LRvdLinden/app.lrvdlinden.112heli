@@ -42,7 +42,13 @@ final class PushManager: ObservableObject {
         takeoff = defaults.object(forKey: "push.takeoff") as? Bool ?? true
         incidents = defaults.object(forKey: "push.incidents") as? Bool ?? true
         favAlerts = defaults.object(forKey: "push.favAlerts") as? Bool ?? true
-        let stored = defaults.stringArray(forKey: "push.soorten")?.compactMap(Soort.init(rawValue:))
+        var stored = defaults.stringArray(forKey: "push.soorten")?.compactMap(Soort.init(rawValue:))
+        // 1.0.3: the foreign trauma helicopters are on by default, also for people who had already chosen their soorten.
+        if stored != nil && !defaults.bool(forKey: "push.soorten.103") {
+            stored?.append(.buitenland)
+            defaults.set(Set(stored ?? []).map(\.rawValue).sorted(), forKey: "push.soorten")
+        }
+        defaults.set(true, forKey: "push.soorten.103")
         soorten = stored.map { Set($0) } ?? Soort.standaard
         radiusKm = defaults.object(forKey: "push.radiusKm") as? Int ?? 50
         callsign = defaults.object(forKey: "push.callsign") as? Bool ?? true

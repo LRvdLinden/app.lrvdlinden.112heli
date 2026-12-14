@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.3 (20)
+- Nieuwe soort: buitenlandse traumaheli. De Duitse Christoph-helikopters (ADAC geel, DRF rood) en de Belgische MUG-heli's staan op de kaart zodra ze Nederland in vliegen.
+- Twee nieuwe tekeningen: Christoph geel en Christoph rood.
+- Buitenlandse traumaheli's staan standaard aan, op de kaart en bij Opstijgen melden.
+- Meer toestellen van Defensie, Kustwacht, Lifeliner en Medic herkend (via A-Alerts).
+
 ## Server (21-11-2026)
 - De server haalt alles van A-Alerts alleen nog bij **api.a-alerts.nl**: helikopters, defensie en kustwacht, Max en PH-GOV wereldwijd (`/v1/lucht?bijzonder=1`) en de KNMI-waarschuwingen voor de weerbeperking. De oude A-Alerts-Worker op workers.dev wordt niet meer gevraagd; geeft api.a-alerts.nl niets, dan zoekt de server zelf (adsb.lol en de open netwerken).
 

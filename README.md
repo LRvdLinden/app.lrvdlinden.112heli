@@ -1,6 +1,6 @@
 # 112Heli
 
-Alles wat vliegt voor de hulpdiensten, live: Lifeliners, politiehelikopters (Zulu), Kustwacht, Defensie, Marechaussee en PH-GOV — voor iPhone, iPad, Mac en Apple TV. Bundle ID `app.lrvdlinden.112HELI` (zo staat hij al in je developer-account; Apple ziet hoofdletters niet als verschil), team `EU3UY476T6`, iOS 17 / macOS 14 / tvOS 17. Taal: Nederlands.
+Alles wat vliegt voor de hulpdiensten, live: Lifeliners, buitenlandse traumaheli's (Christoph, MUG), politiehelikopters (Zulu), Kustwacht, Defensie, Marechaussee en PH-GOV — voor iPhone, iPad, Mac en Apple TV. Bundle ID `app.lrvdlinden.112HELI` (zo staat hij al in je developer-account; Apple ziet hoofdletters niet als verschil), team `EU3UY476T6`, iOS 17 / macOS 14 / tvOS 17. Taal: Nederlands.
 
 De herkenning van toestellen, de tekeningen en de ziekenhuizen/bases komen uit A-Alerts (`LRvdLinden/p2000-apeldoorn`, branch `a-alerts`). A-Alerts zelf is niet aangepast; 112Heli heeft een eigen server.
 

@@ -4,7 +4,7 @@ import CoreLocation
 
 /// Groups of aircraft – the same "soort" values as A-Alerts uses.
 enum Soort: String, Codable, CaseIterable, Identifiable, Hashable, Sendable {
-    case trauma, politie, kustwacht, defensie, kmar, regering, bijzonder, navo
+    case trauma, politie, kustwacht, defensie, kmar, regering, bijzonder, navo, buitenland
 
     var id: String { rawValue }
 
@@ -23,6 +23,7 @@ enum Soort: String, Codable, CaseIterable, Identifiable, Hashable, Sendable {
         case .regering: String(localized: "Regering")
         case .bijzonder: String(localized: "Privéjet")
         case .navo: String(localized: "NAVO")
+        case .buitenland: String(localized: "Buitenlandse traumaheli")
         }
     }
 
@@ -37,13 +38,14 @@ enum Soort: String, Codable, CaseIterable, Identifiable, Hashable, Sendable {
         case .regering: String(localized: "Regeringsvliegtuig")
         case .bijzonder: String(localized: "Max Verstappen")
         case .navo: String(localized: "NAVO")
+        case .buitenland: String(localized: "Buitenlandse traumaheli")
         }
     }
 
     /// Colours as in A-Alerts (traumaheli purple, police blue, defence olive), coastguard cyan.
     var color: Color {
         switch self {
-        case .trauma: Color(hex: 0x9333EA)
+        case .trauma, .buitenland: Color(hex: 0x9333EA)
         case .politie: Color(light: 0x15428B, dark: 0x3F74D8)
         case .kustwacht: Color(hex: 0x0891B2)
         case .defensie, .kmar, .regering: Color(light: 0x586A33, dark: 0x7D9148)
@@ -52,8 +54,8 @@ enum Soort: String, Codable, CaseIterable, Identifiable, Hashable, Sendable {
         }
     }
 
-    /// On by default for pushmeldingen and on the map, like A-Alerts.
-    static let standaard: Set<Soort> = [.trauma, .politie]
+    /// On by default for pushmeldingen and on the map, like A-Alerts (the foreign trauma helicopters like the Lifeliner).
+    static let standaard: Set<Soort> = [.trauma, .politie, .buitenland]
 }
 
 /// The kinds with their own drawing (the A-Alerts list "Alles wat vliegt").
@@ -66,6 +68,8 @@ struct LuchtSoort: Identifiable, Hashable {
     static let alle: [LuchtSoort] = [
         .init(id: "trauma", titel: "Lifeliner", afbeelding: "heli_lifeliner_ec135", soort: .trauma),
         .init(id: "politie", titel: String(localized: "Zulu (politie)"), afbeelding: "heli_politie_ec135", soort: .politie),
+        .init(id: "trauma_geel", titel: String(localized: "Christoph (ADAC, geel)"), afbeelding: "lucht_trauma_geel", soort: .buitenland),
+        .init(id: "trauma_rood", titel: String(localized: "Christoph (DRF, rood)"), afbeelding: "lucht_trauma_rood", soort: .buitenland),
         .init(id: "chinook", titel: "Chinook", afbeelding: "lucht_chinook", soort: .defensie),
         .init(id: "apache", titel: "Apache", afbeelding: "lucht_apache", soort: .defensie),
         .init(id: "cougar", titel: "Cougar", afbeelding: "lucht_cougar", soort: .defensie),
@@ -132,15 +136,30 @@ struct Aircraft: Codable, Identifiable, Hashable, Sendable {
     /// Side-view drawing (A-Alerts): nose to the right.
     var afbeelding: String { Aircraft.afbeelding(soort: soort, icoon: icoon, type: type, key: key) }
 
+    /// Drawings in the asset catalog; an icon the server sends before the app has its drawing falls back to a known one.
+    private static let bekendeIconen: Set<String> = Set(LuchtSoort.alle.map(\.afbeelding)).union(["lucht_kustwacht_heli"])
+
     static func afbeelding(soort: Soort, icoon: String?, type: String?, key: String?) -> String {
-        if let icoon, !icoon.isEmpty { return "lucht_" + icoon }
+        if let icoon, !icoon.isEmpty {
+            let naam = "lucht_" + icoon
+            if bekendeIconen.contains(naam) { return naam }
+            if soort == .buitenland { return "lucht_trauma_geel" }
+            if soort == .trauma { return "heli_lifeliner_ec135" }
+            if soort == .politie { return "heli_politie_ec135" }
+            return naam
+        }
+        if soort == .buitenland { return "lucht_trauma_geel" }
         if soort == .trauma { return "heli_lifeliner_ec135" }
         if (type ?? "").uppercased() == "A139" || ["zulu24", "zulu25", "zulu26"].contains(key ?? "") { return "heli_politie_aw139" }
         return "heli_politie_ec135"
     }
 
-    /// Filter layer: the drawing kind, or the soort for Lifeliner and Zulu.
-    var laag: String { icoon ?? soort.rawValue }
+    /// Filter layer: the drawing kind, or the soort for Lifeliner and Zulu. Foreign trauma helicopters always fall in one
+    /// of their two layers (yellow or red), also without or with an unknown icon.
+    var laag: String {
+        if soort == .buitenland { return icoon == "trauma_rood" ? "trauma_rood" : "trauma_geel" }
+        return icoon ?? soort.rawValue
+    }
 
     /// Flying west (course 180°–360°) mirrors the drawing.
     var vliegtWest: Bool {
@@ -184,9 +203,10 @@ struct Aircraft: Codable, Identifiable, Hashable, Sendable {
         seen.map { max(0, now.timeIntervalSince1970 - $0) }
     }
 
-    /// Helicopter (Lifeliner, Zulu, Coastguard and Defence helicopters) or aeroplane (everything else).
+    /// Helicopter (Lifeliner, Zulu, foreign trauma helicopters, Coastguard and Defence helicopters) or aeroplane (everything else).
     var isHeli: Bool {
-        soort == .trauma || soort == .politie || ["heli", "kustwacht_aw189", "kustwacht_heli", "apache", "chinook", "cougar", "nh90"].contains(icoon ?? "")
+        soort == .trauma || soort == .politie || soort == .buitenland
+            || ["heli", "kustwacht_aw189", "kustwacht_heli", "apache", "chinook", "cougar", "nh90", "trauma_geel", "trauma_rood"].contains(icoon ?? "")
     }
 
     /// In the air and still sending its position (not on the ground, at the base or out of view).

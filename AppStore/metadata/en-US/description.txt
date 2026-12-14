@@ -1,7 +1,8 @@
-Hear a helicopter and want to know where it is going? 112Heli shows live what is flying above the Netherlands for the emergency services: the Lifeliners (air ambulances), the police helicopters (Zulu), the Coastguard, Defence, the Royal Marechaussee and the government aircraft. And just for fun, Max Verstappen's jet, even when he flies abroad.
+Hear a helicopter and want to know where it is going? 112Heli shows live what is flying above the Netherlands for the emergency services: the Lifeliners (air ambulances), the police helicopters (Zulu), the Coastguard, Defence, the Royal Marechaussee and the government aircraft. Foreign air ambulances too: the German Christoph helicopters (ADAC and DRF) and the Belgian MUG helicopters, as soon as they fly into the Netherlands. And just for fun, Max Verstappen's jet, even when he flies abroad.
 
 LIVE MAP
 • Every aircraft with its own drawing and name on Apple Maps
+• Foreign air ambulances with their own drawing: Christoph yellow (ADAC) and Christoph red (DRF)
 • Tap an aircraft: heading, altitude, speed and the place it is flying over
 • The route of this flight, the last 30 minutes or 2 hours, and play it back
 • Where it has been: places with times and the latest flights with duration and distance
