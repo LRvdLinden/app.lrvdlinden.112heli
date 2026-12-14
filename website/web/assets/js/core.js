@@ -33,6 +33,8 @@ export const soort = (a) => SOORT[a?.soort] || SOORT.defensie;
 export const TYPES = [
   { id: "trauma", titel: "Lifeliner", sub: "Traumahelikopter · EC135/H135", img: "heli_lifeliner_ec135", soort: "trauma",
     tekst: "Brengt de arts en verpleegkundige van het Mobiel Medisch Team snel naar een ernstig ongeval. Bases in Amsterdam, Rotterdam, Volkel en Groningen." },
+  { id: "medic", titel: "Medic 01", sub: "Ambulancehelikopter · Leeuwarden", img: "heli_lifeliner_ec135", soort: "trauma",
+    tekst: "De ambulancehelikopter van ANWB Medical Air Assistance in het noorden: brengt patiënten snel naar een ziekenhuis, ook van en naar de Waddeneilanden. Registraties PH-OOP en PH-HOW." },
   { id: "politie", titel: "Zulu", sub: "Politiehelikopter · EC135", img: "heli_politie_ec135", soort: "politie",
     tekst: "De helikopter van de Luchtvaartpolitie: zoekt vermiste personen en verdachten, vaak met een warmtebeeldcamera." },
   { id: "politie_aw139", titel: "Zulu", sub: "Politiehelikopter · AW139", img: "heli_politie_aw139", soort: "politie",

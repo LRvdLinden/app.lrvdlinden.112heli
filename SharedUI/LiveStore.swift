@@ -49,7 +49,7 @@ final class LiveStore: ObservableObject {
     /// Layers that came with 1.0.1: switched on once, also for people who had set their layers before.
     private static let nieuwIn101: Set<String> = ["awacs", "tanker", "c17", "rq4", "reaper", "c390", "caracal", "gulfstream", "phgov", "f35"]
     /// Layers that came with 1.0.3: the foreign trauma helicopters (German Christoph, Belgian MUG), switched on once.
-    private static let nieuwIn103: Set<String> = ["trauma_geel", "trauma_rood"]
+    private static let nieuwIn103: Set<String> = ["trauma_geel", "trauma_rood", "medic"]
 
     private static func loadLagen() -> Set<String> {
         let d = UserDefaults.standard

@@ -67,6 +67,7 @@ struct LuchtSoort: Identifiable, Hashable {
 
     static let alle: [LuchtSoort] = [
         .init(id: "trauma", titel: "Lifeliner", afbeelding: "heli_lifeliner_ec135", soort: .trauma),
+        .init(id: "medic", titel: String(localized: "Medic 01 (ambulanceheli)"), afbeelding: "heli_lifeliner_ec135", soort: .trauma),
         .init(id: "politie", titel: String(localized: "Zulu (politie)"), afbeelding: "heli_politie_ec135", soort: .politie),
         .init(id: "trauma_geel", titel: String(localized: "Christoph (ADAC, geel)"), afbeelding: "lucht_trauma_geel", soort: .buitenland),
         .init(id: "trauma_rood", titel: String(localized: "Christoph (DRF, rood)"), afbeelding: "lucht_trauma_rood", soort: .buitenland),
@@ -158,6 +159,8 @@ struct Aircraft: Codable, Identifiable, Hashable, Sendable {
     /// of their two layers (yellow or red), also without or with an unknown icon.
     var laag: String {
         if soort == .buitenland { return icoon == "trauma_rood" ? "trauma_rood" : "trauma_geel" }
+        // Medic 01 (ambulance helicopter) has its own layer, with the Lifeliner drawing.
+        if soort == .trauma, (key ?? "").hasPrefix("medic") { return "medic" }
         return icoon ?? soort.rawValue
     }
 

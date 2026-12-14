@@ -4,6 +4,7 @@ New: foreign air ambulances
 - The German Christoph helicopters of ADAC (yellow) and DRF (red) and the Belgian MUG helicopters appear on the map as soon as they fly into the Netherlands.
 - Two new drawings: Christoph yellow and Christoph red.
 - Their own group under Settings › take-off alerts, on by default.
+- Medic 01, the ambulance helicopter from Leeuwarden, has its own map layer.
 - More Defence, Coastguard, Lifeliner and Medic aircraft are recognised.
 
 Happy with 112Heli? Please leave a rating in the App Store, it helps a lot. Questions or tips? Find us under Settings › Support.

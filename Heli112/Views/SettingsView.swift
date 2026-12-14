@@ -185,6 +185,7 @@ struct WhatsNewView: View {
             Section("Versie 1.0.3") {
                 Label("Buitenlandse traumaheli's: de Duitse Christoph-helikopters (ADAC geel, DRF rood) en de Belgische MUG-heli's zodra ze Nederland in vliegen", systemImage: "cross.case")
                 Label("Twee nieuwe tekeningen en een eigen soort bij Opstijgen melden, standaard aan", systemImage: "paintbrush")
+                Label("Medic 01, de ambulancehelikopter uit Leeuwarden, met een eigen kaartlaag", systemImage: "staroflife")
             }
             Section("Versie 1.0.2") {
                 Label("Defensie, NAVO, PH-GOV en Max staan nu standaard aan op de kaart (te kiezen bij Kaartlagen)", systemImage: "square.3.layers.3d")
