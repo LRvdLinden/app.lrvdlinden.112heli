@@ -625,7 +625,9 @@ test("Nieuwe toestellen via de reserve: C-17 (SAC), RQ-4D, MMF-tanker, C-390, F-
   assert.equal(c({ hex: "480b01", t: "A332", r: "T-056", dbFlags: 1 }), "navo:tanker:NAVO MMF-tanker T-056");
   assert.equal(c({ hex: "480c11", t: "C390", r: "G-01" }), "defensie:c390:C-390 G-01");
   assert.equal(c({ hex: "48050b" }), "defensie:f35:F-35 F-012");
-  assert.equal(c({ hex: "480c22", t: "GLF6", r: "V-11" }), null); // a Gulfstream needs the military flag
+  assert.equal(c({ hex: "480c22", t: "GLF6", r: "PH-ABC" }), null); // a civil Gulfstream needs the military flag
+  assert.equal(c({ hex: "480c22", t: "GLF6", r: "V-11" }), "defensie:gulfstream:Gulfstream G650 V-11"); // a military registration is enough
+  assert.equal(c({ hex: "480c23", r: "Q-17" }), "defensie:vliegtuig:Q-17"); // no type: only checked ranges get a drawing
   assert.equal(c({ hex: "480c22", t: "GLF6", r: "V-11", dbFlags: 1 }), "defensie:gulfstream:Gulfstream G650 V-11");
 });
 

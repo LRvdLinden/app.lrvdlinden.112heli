@@ -63,6 +63,27 @@ const JAGERS = new Set(["F35", "F16", "EUFI", "TOR", "F18", "F15", "RFAL"]);
 const HELI = new Set(["H47", "H64", "AS32", "AS3B", "NH90", "H60", "EC25", "H225", "EC45", "EC35", "A139", "A189", "LYNX", "MRF1", "TIGR", "H53", "S61", "S92", "A149", "AW10", "EH10", "UH1", "B412", "B06"]);
 
 /**
+ * Dutch military registration (letter, dash, number) → [icon, name] when the feed has no type, as in A-Alerts (the type
+ * from the feed always wins). Only ranges checked against public fleet lists; anything else (for instance Q-17) gets the
+ * general helicopter or aircraft drawing.
+ */
+export function nlMilTekening(reg) {
+  const m = /^([A-Z])-(\d{2,3})$/.exec(String(reg || "")); if (!m) return null;
+  const l = m[1], n = Number(m[2]);
+  if (l === "D" && ((n >= 472 && n <= 485) || (n >= 601 && n <= 606))) return ["chinook", "Chinook"];
+  if (l === "Q" && n >= 31 && n <= 50) return ["apache", "Apache"];
+  if (l === "S" && n >= 400 && n <= 459) return ["cougar", "Cougar"];
+  if (l === "N") return ["nh90", "NH90"];
+  if (l === "L" && n >= 1 && n <= 13) return ["les", "Pilatus PC-7"];
+  if (l === "G" && [273, 275, 781, 988].includes(n)) return ["hercules", "Hercules"];
+  if (l === "F" && n < 100) return ["f35", "F-35"];
+  if (l === "J") return ["f35", "F-16"];
+  if (l === "V") return ["gulfstream", "Gulfstream"];
+  if (l === "T" && n >= 54 && n <= 63) return ["tanker", "A330 MRTT"];
+  return null;
+}
+
+/**
  * One adsb.lol aircraft → { soort, icoon, naam } or null. `learned` maps hex → an earlier answer, so an aircraft that
  * was recognised by its operator stays recognised when the database misses a field on a later flight.
  */
@@ -99,9 +120,11 @@ export function luchtSoort(ac, learned = new Map()) {
     if (nr >= 1 && nr <= 0x5f) return { soort: "defensie", icoon: "f35", naam: `F-35 F-${String(nr + 1).padStart(3, "0")}` };
   }
   // The C-390 also counts as defence without the military flag (no civil ones in NL); Gulfstreams, A330s and H225s need it.
-  if ((Number(ac.dbFlags) & 1 || /^NAF\d/.test(fl) || ["reaper", "c390"].includes(TYPES[type]?.[0])) && isNederlands(hex)) {
-    // A drawing per known type; a fighter gets the fighter drawing; anything else the general helicopter or aircraft.
-    const [icoon, typeNaam] = TYPES[type] || [JAGERS.has(type) ? "f35" : isHeli ? "heli" : "vliegtuig", NAMEN[type] || type];
+  const milReg = /^[A-Z]-\d{2,3}$/.test(reg);
+  if ((Number(ac.dbFlags) & 1 || /^NAF\d/.test(fl) || milReg || ["reaper", "c390"].includes(TYPES[type]?.[0])) && isNederlands(hex)) {
+    // A drawing per known type; without a type the checked registration ranges; a fighter gets the fighter drawing;
+    // anything else the general helicopter or aircraft.
+    const [icoon, typeNaam] = TYPES[type] || (type === "" ? nlMilTekening(reg) : null) || [JAGERS.has(type) ? "f35" : isHeli ? "heli" : "vliegtuig", NAMEN[type] || type];
     // Without a type or registration the callsign is all there is: show that instead of guessing what it is.
     const naam = `${typeNaam} ${reg}`.trim() || String(ac.flight || "").trim() || "Militair toestel";
     // The A330 MRTT tankers of the NATO Multinational MRTT Fleet are registered in the Netherlands (T-0xx).
