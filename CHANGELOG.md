@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.3 (20)
+## 1.0.3 (21)
 - Nieuwe soort: buitenlandse traumaheli. De Duitse Christoph-helikopters (ADAC geel, DRF rood) en de Belgische MUG-heli's staan op de kaart zodra ze Nederland in vliegen.
 - Twee nieuwe tekeningen: Christoph geel en Christoph rood.
 - Buitenlandse traumaheli's staan standaard aan, op de kaart en bij Opstijgen melden.
